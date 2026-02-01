@@ -1,0 +1,21 @@
+{
+  "Backend": 1,
+  "Backend > Java": 0,
+  "Backend > Spring": 0,
+  "Backend > Architecture": 0,
+  "Data": 0,
+  "Data > Database": 0,
+  "Infra": 0,
+  "Infra > Docker": 0,
+  "Infra > Cloud": 0,
+  "CS": 0,
+  "CS > OS": 1,
+  "CS > Network": 0,
+  "Study": 0,
+  "Study > Books": 0,
+  "Study > Papers": 0,
+  "ETC": 0,
+  "Data > Distributed System": 1,
+  "Introduction > Guide": 1,
+  "Guide": 1
+}
