@@ -2,7 +2,7 @@
 title: 'Hello World: Introducing My New Technical Blog'
 date: '2025-01-31'
 tags: ['next-js', 'tailwind', 'guide']
-draft: false
+draft: true
 summary: 'A comprehensive guide to the features and design system of this technical blog, showcasing custom MDX components and layout capabilities.'
 featured: true
 series: 'Building this Blog'
@@ -12,7 +12,8 @@ categories: ['Introduction > Guide']
 Welcome to my new technical blog. This platform is built with Next.js, MDX, Tailwind CSS, and shadcn/ui to provide a clean, editorial reading experience.
 
 <Callout type="info" title="Goal">
-  The goal of this blog is to "rapidly record and rapidly publish" technical insights with a focus on Notion-like usability and high-quality typography.
+  The goal of this blog is to "rapidly record and rapidly publish" technical insights with a focus
+  on Notion-like usability and high-quality typography.
 </Callout>
 
 ## Design Philosophy
@@ -65,35 +66,37 @@ Great for hiding detailed logs, code snippets, or extra context.
 
 Compare code snippets or configurations side-by-side.
 
-<Tabs items={[
-  {
-    value: "npm",
-    label: "npm",
-    content: (
-      <div className="p-4 bg-muted rounded-md">
-        <code>npm install shadcn-ui</code>
-      </div>
-    )
-  },
-  {
-    value: "yarn",
-    label: "Yarn",
-    content: (
-      <div className="p-4 bg-muted rounded-md">
-        <code>yarn add shadcn-ui</code>
-      </div>
-    )
-  },
-  {
-    value: "pnpm",
-    label: "pnpm",
-    content: (
-      <div className="p-4 bg-muted rounded-md">
-        <code>pnpm add shadcn-ui</code>
-      </div>
-    )
-  }
-]} />
+<Tabs
+  items={[
+    {
+      value: 'npm',
+      label: 'npm',
+      content: (
+        <div className="bg-muted rounded-md p-4">
+          <code>npm install shadcn-ui</code>
+        </div>
+      ),
+    },
+    {
+      value: 'yarn',
+      label: 'Yarn',
+      content: (
+        <div className="bg-muted rounded-md p-4">
+          <code>yarn add shadcn-ui</code>
+        </div>
+      ),
+    },
+    {
+      value: 'pnpm',
+      label: 'pnpm',
+      content: (
+        <div className="bg-muted rounded-md p-4">
+          <code>pnpm add shadcn-ui</code>
+        </div>
+      ),
+    },
+  ]}
+/>
 
 ### 4. Metrics
 
@@ -114,7 +117,8 @@ Document debugging sessions or post-mortems clearly.
     Users reported 502 errors during the login flow between 14:00 and 14:15 UTC.
   </RcaItem>
   <RcaItem title="Hypothesis 1: Database Latency" result="success">
-    Investigated RDS metrics. CPU utilization spiked to 99% due to a missing index on the `sessions` table.
+    Investigated RDS metrics. CPU utilization spiked to 99% due to a missing index on the `sessions`
+    table.
   </RcaItem>
   <RcaItem title="Fix Implementation" result="prevention">
     Added index concurrently and implemented query timeout.
@@ -139,11 +143,11 @@ Explain processes clearly.
 
 ### 7. Rich Links
 
-<LinkCard 
-  href="https://nextjs.org" 
-  title="Next.js" 
-  description="The React Framework for the Web. Used by some of the world's largest companies." 
-  hostname="nextjs.org" 
+<LinkCard
+  href="https://nextjs.org"
+  title="Next.js"
+  description="The React Framework for the Web. Used by some of the world's largest companies."
+  hostname="nextjs.org"
 />
 
 ## Code Highlights
