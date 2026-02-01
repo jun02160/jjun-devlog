@@ -1,0 +1,166 @@
+---
+title: 'Hello World: Introducing My New Technical Blog'
+date: '2025-01-31'
+tags: ['next-js', 'tailwind', 'guide']
+draft: false
+summary: 'A comprehensive guide to the features and design system of this technical blog, showcasing custom MDX components and layout capabilities.'
+featured: true
+series: 'Building this Blog'
+categories: ['Introduction > Guide']
+---
+
+Welcome to my new technical blog. This platform is built with Next.js, MDX, Tailwind CSS, and shadcn/ui to provide a clean, editorial reading experience.
+
+<Callout type="info" title="Goal">
+  The goal of this blog is to "rapidly record and rapidly publish" technical insights with a focus on Notion-like usability and high-quality typography.
+</Callout>
+
+## Design Philosophy
+
+The design follows a "Minimal & Editorial" philosophy:
+
+- **Typography First**: Uses `Space Grotesk` for headers and system sans-serif for body text, optimized for readability.
+- **Micro-Interactions**: Subtle hover states and smooth transitions.
+- **Information Density**: Low density for reading comfort, high density for code and data.
+
+## Features & Components
+
+We have implemented a set of custom MDX components to richer technical storytelling.
+
+### 1. Callouts
+
+<Callout type="info" title="Info">
+  Useful information that highlights context.
+</Callout>
+
+<Callout type="warning" title="Warning">
+  Be careful when deploying to production without testing.
+</Callout>
+
+<Callout type="error" title="Critical">
+  Database connection failed (500 Internal Server Error).
+</Callout>
+
+<Callout type="success" title="Success">
+  Deployment completed successfully in 32s.
+</Callout>
+
+### 2. Accordions (Toggle)
+
+Great for hiding detailed logs, code snippets, or extra context.
+
+<Accordion title="View Deployment Logs">
+  ```bash
+  $ npm run build
+  > build
+  > next build
+  
+  [INFO] Generating static pages (12/12)
+  [INFO] Finalizing page optimization...
+  [SUCCESS] Build complete.
+  ```
+</Accordion>
+
+### 3. Comparison Tabs
+
+Compare code snippets or configurations side-by-side.
+
+<Tabs items={[
+  {
+    value: "npm",
+    label: "npm",
+    content: (
+      <div className="p-4 bg-muted rounded-md">
+        <code>npm install shadcn-ui</code>
+      </div>
+    )
+  },
+  {
+    value: "yarn",
+    label: "Yarn",
+    content: (
+      <div className="p-4 bg-muted rounded-md">
+        <code>yarn add shadcn-ui</code>
+      </div>
+    )
+  },
+  {
+    value: "pnpm",
+    label: "pnpm",
+    content: (
+      <div className="p-4 bg-muted rounded-md">
+        <code>pnpm add shadcn-ui</code>
+      </div>
+    )
+  }
+]} />
+
+### 4. Metrics
+
+Highlight key performance indicators or stats.
+
+<div className="flex flex-wrap">
+  <Metric label="Lighthouse Score" value="98/100" trend="+12%" trendDir="up" />
+  <Metric label="First Contentful Paint" value="0.8s" trend="-0.2s" trendDir="up" />
+  <Metric label="Bundle Size" value="84kb" trend="+2kb" trendDir="down" />
+</div>
+
+### 5. Root Cause Analysis (RCA)
+
+Document debugging sessions or post-mortems clearly.
+
+<RcaRoot>
+  <RcaItem title="Problem Statement" result="failure">
+    Users reported 502 errors during the login flow between 14:00 and 14:15 UTC.
+  </RcaItem>
+  <RcaItem title="Hypothesis 1: Database Latency" result="success">
+    Investigated RDS metrics. CPU utilization spiked to 99% due to a missing index on the `sessions` table.
+  </RcaItem>
+  <RcaItem title="Fix Implementation" result="prevention">
+    Added index concurrently and implemented query timeout.
+  </RcaItem>
+</RcaRoot>
+
+### 6. Steps
+
+Explain processes clearly.
+
+<Step number="1" title="Initialize Project">
+  Run `npx create-next-app@latest` to start a new Next.js project.
+</Step>
+
+<Step number="2" title="Configure Tailwind">
+  Add the necessary tokens to `tailwind.config.js`.
+</Step>
+
+<Step number="3" title="Deploy">
+  Push to GitHub and connect to Vercel.
+</Step>
+
+### 7. Rich Links
+
+<LinkCard 
+  href="https://nextjs.org" 
+  title="Next.js" 
+  description="The React Framework for the Web. Used by some of the world's largest companies." 
+  hostname="nextjs.org" 
+/>
+
+## Code Highlights
+
+Standard markdown code blocks with syntax highlighting.
+
+```typescript
+// greeting.ts
+interface GreetingProps {
+  name: string;
+}
+
+export function Greeting({ name }: GreetingProps) {
+  return <h1>Hello, {name}!</h1>;
+}
+```
+
+## Conclusion
+
+This blog setup allows for flexible content creation while maintaining a consistent and professional design.
