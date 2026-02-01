@@ -1,0 +1,131 @@
+@reference "./tailwind.css";
+
+/**
+ * One Dark Theme for Prism.js
+ * Based on Atom One Dark
+ */
+
+/* Code title styles */
+.remark-code-title {
+  @apply rounded-t-lg border-b border-[#3e4451] bg-[#282c34] px-5 py-3 font-mono text-sm font-bold text-[#abb2bf];
+}
+
+.remark-code-title + div > pre {
+  @apply mt-0 rounded-t-none;
+}
+
+/* Code block styles */
+.code-highlight {
+  @apply float-left min-w-full;
+}
+
+.code-line {
+  @apply -mx-4 block border-l-4 border-transparent pr-4 pl-4;
+}
+
+.code-line.inserted {
+  @apply bg-[#98c379]/20;
+}
+
+.code-line.deleted {
+  @apply bg-[#e06c75]/20;
+}
+
+.highlight-line {
+  @apply -mx-4 border-l-4 border-[#61afef] bg-[#2c313a];
+}
+
+.line-number::before {
+  @apply mr-4 -ml-2 inline-block w-4 text-right text-[#5c6370];
+  content: attr(line);
+}
+
+/* Token styles */
+.token.comment,
+.token.prolog,
+.token.cdata {
+  color: #5c6370;
+  font-style: italic;
+}
+
+.token.punctuation {
+  color: #abb2bf;
+}
+
+.token.selector,
+.token.tag {
+  color: #e06c75;
+}
+
+.token.property,
+.token.boolean,
+.token.number,
+.token.constant,
+.token.symbol,
+.token.attr-name,
+.token.deleted {
+  color: #d19a66;
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.builtin,
+.token.inserted {
+  color: #98c379;
+}
+
+.token.operator,
+.token.entity,
+.token.url,
+.language-css .token.string,
+.style .token.string {
+  color: #56b6c2;
+}
+
+.token.atrule,
+.token.keyword {
+  color: #c678dd;
+}
+
+.token.function,
+.token.class-name {
+  color: #61afef;
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+  color: #e5c07b;
+}
+
+.token.important,
+.token.bold {
+  font-weight: bold;
+}
+
+.token.italic {
+  font-style: italic;
+}
+
+.token.entity {
+  cursor: help;
+}
+
+/* Scrollbar adjustment for One Dark */
+pre::-webkit-scrollbar {
+  height: 8px;
+}
+
+pre::-webkit-scrollbar-track {
+  background: #282c34;
+}
+
+pre::-webkit-scrollbar-thumb {
+  background: #3e4451;
+  border-radius: 4px;
+}
+
+pre::-webkit-scrollbar-thumb:hover {
+  background: #4b5263;
+}
