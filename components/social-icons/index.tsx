@@ -1,17 +1,18 @@
 import {
-  Mail,
-  Github,
   Facebook,
-  Youtube,
+  Github,
   Linkedin,
+  Mail,
   Twitter,
   X,
+  Youtube,
   Mastodon,
   Threads,
   Instagram,
-  Medium,
   Bluesky,
+  Medium,
   Velog,
+  Rss,
 } from './icons'
 
 const components = {
@@ -25,9 +26,10 @@ const components = {
   mastodon: Mastodon,
   threads: Threads,
   instagram: Instagram,
-  medium: Medium,
   bluesky: Bluesky,
+  medium: Medium,
   velog: Velog,
+  rss: Rss,
 }
 
 type SocialIconProps = {

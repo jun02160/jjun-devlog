@@ -1,41 +1,70 @@
 'use client'
 
-import React from 'react' // Added React
-import Pre from 'pliny/ui/Pre'
-import Mermaid from './Mermaid'
+import { useState, useRef, useEffect } from 'react'
+import dynamic from 'next/dynamic'
 
-const CustomPre = ({ children, ...props }: React.ComponentProps<typeof Pre>) => {
-  let isMermaid = false
-  let chart = ''
+// Dynamically import Mermaid to avoid SSR issues
+const Mermaid = dynamic(() => import('./Mermaid'), { ssr: false })
 
-  if (React.isValidElement(children)) {
-    const childProps = children.props as { className?: string; children?: React.ReactNode }
-    // Robust class detection (handles "language-mermaid", "mermaid", etc.)
-    const className = childProps.className || ''
-    const isMermaidClass = /language-mermaid|mermaid/.test(className)
+interface PreProps {
+  children?: React.ReactNode
+  className?: string
+  [key: string]: unknown
+}
 
-    if (isMermaidClass) {
-      isMermaid = true
-      // Extract text content whether it's a string, array, or object (prism tokens)
-      const extractText = (node: React.ReactNode): string => {
-        if (typeof node === 'string') return node
-        if (typeof node === 'number') return String(node)
-        if (Array.isArray(node)) return node.map(extractText).join('')
-        if (React.isValidElement(node)) {
-          const props = node.props as { children?: React.ReactNode }
-          return extractText(props.children)
-        }
-        return ''
+const Pre = ({ children, className = '', ...props }: PreProps) => {
+  const preRef = useRef<HTMLPreElement>(null)
+  const [copied, setCopied] = useState(false)
+  const [mermaidCode, setMermaidCode] = useState<string | null>(null)
+
+  const isMermaid = className.includes('language-mermaid')
+
+  // Extract text content from DOM after mount for Mermaid
+  useEffect(() => {
+    if (isMermaid && preRef.current) {
+      const text = preRef.current.textContent || ''
+      console.log('Pre useEffect: extracted text =', text.substring(0, 100))
+      if (text.trim()) {
+        setMermaidCode(text.trim())
       }
-      chart = extractText(childProps.children)
+    }
+  }, [isMermaid])
+
+  const handleCopy = async () => {
+    const codeToCopy = preRef.current?.textContent || ''
+    if (codeToCopy) {
+      await navigator.clipboard.writeText(codeToCopy)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
     }
   }
 
-  if (isMermaid && chart) {
-    return <Mermaid chart={chart} />
+  // Once we have the mermaid code, render the Mermaid component
+  if (isMermaid && mermaidCode) {
+    return <Mermaid chart={mermaidCode} />
   }
 
-  return <Pre {...props}>{children}</Pre>
+  return (
+    <div className="group relative">
+      <pre
+        ref={preRef}
+        className={className}
+        {...props}
+        style={isMermaid ? { position: 'absolute', left: '-9999px' } : undefined}
+      >
+        {children}
+      </pre>
+      {!isMermaid && (
+        <button
+          onClick={handleCopy}
+          className="absolute top-3 right-3 rounded-md bg-[#3e4451] px-2 py-1 text-xs text-[#abb2bf] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#4b5263]"
+          aria-label="Copy code"
+        >
+          {copied ? 'Copied!' : 'Copy'}
+        </button>
+      )}
+    </div>
+  )
 }
 
-export default CustomPre
+export default Pre
