@@ -111,23 +111,23 @@ export default function PostLayout({
       <ScrollTopAndComment />
       <article>
         {/* Hero Header with Gradient */}
-        <header className="relative overflow-hidden pt-12 pb-16">
-          {/* Background decoration */}
-          <div className="absolute inset-0 -z-10">
+        <header className="relative overflow-hidden pt-8 pb-10 sm:pt-12 sm:pb-16">
+          {/* Background decoration - hidden on mobile for cleaner look */}
+          <div className="absolute inset-0 -z-10 hidden sm:block">
             <div className="bg-primary/5 absolute top-0 left-1/4 h-72 w-72 rounded-full blur-3xl" />
             <div className="bg-accent/5 absolute right-1/4 bottom-0 h-72 w-72 rounded-full blur-3xl" />
           </div>
 
-          <div className="mx-auto max-w-3xl space-y-6 text-center">
+          <div className="mx-auto max-w-3xl space-y-4 text-center sm:space-y-6">
             {/* Category breadcrumb */}
             {categories && categories.length > 0 && (
-              <div className="flex items-center justify-center gap-1 text-sm">
+              <div className="flex flex-wrap items-center justify-center gap-0.5 text-xs sm:gap-1 sm:text-sm">
                 <Link href="/" className="text-muted-foreground hover:text-primary">
                   Home
                 </Link>
                 {categories[0].split('>').map((cat, index, array) => (
                   <span key={index} className="flex items-center">
-                    <ChevronRight className="text-muted-foreground/50 mx-1 h-4 w-4" />
+                    <ChevronRight className="text-muted-foreground/50 mx-0.5 h-3 w-3 sm:mx-1 sm:h-4 sm:w-4" />
                     <span
                       className={cn(
                         'transition-colors',
@@ -144,32 +144,32 @@ export default function PostLayout({
             )}
 
             {/* Title */}
-            <h1 className="text-foreground text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+            <h1 className="text-foreground text-2xl leading-tight font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
               {title}
             </h1>
 
             {/* Meta info */}
-            <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-4 text-sm">
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="h-4 w-4" />
+            <div className="text-muted-foreground flex flex-wrap items-center justify-center gap-2 text-xs sm:gap-4 sm:text-sm">
+              <span className="inline-flex items-center gap-1">
+                <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 {new Date(date).toLocaleDateString(siteMetadata.locale, postDateTemplate)}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-4 w-4" />
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 {readingTime.text}
               </span>
               {authorDetails.map((author) => (
-                <span key={author.name} className="inline-flex items-center gap-1.5">
+                <span key={author.name} className="inline-flex items-center gap-1">
                   {author.avatar ? (
                     <Image
                       src={author.avatar}
-                      width={20}
-                      height={20}
+                      width={18}
+                      height={18}
                       alt="avatar"
-                      className="ring-border h-5 w-5 rounded-full ring-1"
+                      className="ring-border h-4 w-4 rounded-full ring-1 sm:h-5 sm:w-5"
                     />
                   ) : (
-                    <User className="h-4 w-4" />
+                    <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   )}
                   {author.name}
                 </span>
@@ -178,12 +178,12 @@ export default function PostLayout({
 
             {/* Tags */}
             {tags && tags.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-2 pt-2">
+              <div className="flex flex-wrap justify-center gap-1.5 pt-1 sm:gap-2 sm:pt-2">
                 {tags.map((tag) => (
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className="bg-primary/10 text-primary hover:bg-primary/20"
+                    className="bg-primary/10 text-primary hover:bg-primary/20 text-[10px] sm:text-xs"
                   >
                     {tag}
                   </Badge>
@@ -193,27 +193,34 @@ export default function PostLayout({
           </div>
         </header>
 
-        <div className="relative mx-auto max-w-5xl">
-          <div className="grid grid-cols-12 gap-x-12">
+        <div className="relative mx-auto max-w-5xl px-0 lg:px-4">
+          <div className="grid grid-cols-12 gap-x-8 lg:gap-x-12">
             {/* Main content */}
             <div className="col-span-12 lg:col-span-9">
               {/* Summary callout */}
               {summary && (
-                <div className="from-primary/5 to-accent/5 relative mb-12 overflow-hidden rounded-2xl bg-gradient-to-br p-6">
-                  <div className="bg-primary/10 absolute -top-8 -right-8 h-24 w-24 rounded-full blur-2xl" />
-                  <p className="text-foreground/80 relative text-lg leading-relaxed">{summary}</p>
+                <div className="from-primary/5 to-accent/5 relative mb-8 overflow-hidden rounded-xl bg-gradient-to-br p-4 sm:mb-12 sm:rounded-2xl sm:p-6">
+                  <div className="bg-primary/10 absolute -top-8 -right-8 hidden h-24 w-24 rounded-full blur-2xl sm:block" />
+                  <p className="text-foreground/80 relative text-base leading-relaxed sm:text-lg">
+                    {summary}
+                  </p>
                 </div>
               )}
 
               {/* Mobile TOC */}
               {toc && toc.length > 0 && (
-                <div ref={tocRef} className="bg-muted/30 mb-12 rounded-xl p-4 lg:hidden">
+                <div
+                  ref={tocRef}
+                  className="bg-muted/30 mb-8 rounded-xl p-3 sm:mb-12 sm:p-4 lg:hidden"
+                >
                   <TableOfContents toc={toc} activeId={activeId} />
                 </div>
               )}
 
               {/* Article body */}
-              <div className="prose prose-lg dark:prose-invert max-w-none pb-12">{children}</div>
+              <div className="prose prose-sm dark:prose-invert sm:prose-lg max-w-none pb-8 sm:pb-12">
+                {children}
+              </div>
             </div>
 
             {/* Desktop TOC sidebar */}
@@ -231,28 +238,28 @@ export default function PostLayout({
 
         {/* Related Posts Section */}
         {relatedPosts && relatedPosts.length > 0 && (
-          <div className="mx-auto max-w-3xl pt-8">
-            <div className="border-border bg-card rounded-2xl border p-6">
-              <div className="mb-6 flex items-center gap-2">
-                <Sparkles className="text-primary h-5 w-5" />
-                <h2 className="text-lg font-bold">Related Posts</h2>
+          <div className="mx-auto max-w-3xl pt-6 sm:pt-8">
+            <div className="border-border bg-card rounded-xl border p-4 sm:rounded-2xl sm:p-6">
+              <div className="mb-4 flex items-center gap-2 sm:mb-6">
+                <Sparkles className="text-primary h-4 w-4 sm:h-5 sm:w-5" />
+                <h2 className="text-base font-bold sm:text-lg">Related Posts</h2>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2 sm:space-y-3">
                 {relatedPosts.map((post) => (
                   <Link
                     key={post.slug}
                     href={`/blog/${post.slug}`}
-                    className="group border-border/50 hover:border-primary/30 hover:bg-muted/30 block rounded-lg border-l-2 py-3 pr-4 pl-4 transition-colors duration-150"
+                    className="group border-border/50 hover:border-primary/30 hover:bg-muted/30 block rounded-lg border-l-2 py-2.5 pr-3 pl-3 transition-colors duration-150 sm:py-3 sm:pr-4 sm:pl-4"
                   >
-                    <h3 className="group-hover:text-primary font-semibold transition-colors duration-150">
+                    <h3 className="group-hover:text-primary text-sm font-semibold transition-colors duration-150 sm:text-base">
                       {post.title}
                     </h3>
-                    <div className="text-muted-foreground mt-1 flex items-center gap-3 text-sm">
+                    <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-2 text-xs sm:gap-3 sm:text-sm">
                       <span>{formatDate(post.date, siteMetadata.locale)}</span>
                       {post.tags && post.tags[0] && (
                         <Badge
                           variant="secondary"
-                          className="bg-secondary/50 text-secondary-foreground text-xs"
+                          className="bg-secondary/50 text-secondary-foreground text-[10px] sm:text-xs"
                         >
                           {post.tags[0]}
                         </Badge>
@@ -267,35 +274,35 @@ export default function PostLayout({
 
         {/* Footer navigation */}
         <div className="mx-auto max-w-3xl">
-          <Separator className="my-8" />
-          <footer className="space-y-8">
+          <Separator className="my-6 sm:my-8" />
+          <footer className="space-y-6 sm:space-y-8">
             {/* Prev/Next navigation */}
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
               {prev && prev.path && (
                 <Link
                   href={`/${prev.path}`}
-                  className="group border-border hover:border-primary/20 hover:bg-primary/5 flex flex-col gap-2 rounded-xl border p-4 transition-colors duration-150"
+                  className="group border-border hover:border-primary/20 hover:bg-primary/5 flex flex-col gap-1.5 rounded-lg border p-3 transition-colors duration-150 sm:gap-2 sm:rounded-xl sm:p-4"
                 >
-                  <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-                    <ArrowLeft className="h-3 w-3 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                  <span className="text-muted-foreground inline-flex items-center gap-1 text-[10px] sm:text-xs">
+                    <ArrowLeft className="h-2.5 w-2.5 transition-transform duration-150 group-hover:-translate-x-0.5 sm:h-3 sm:w-3" />
                     Previous
                   </span>
-                  <span className="group-hover:text-primary font-semibold transition-colors duration-150">
+                  <span className="group-hover:text-primary text-sm font-semibold transition-colors duration-150 sm:text-base">
                     {prev.title}
                   </span>
                 </Link>
               )}
-              {!prev && <div />}
+              {!prev && <div className="hidden md:block" />}
               {next && next.path && (
                 <Link
                   href={`/${next.path}`}
-                  className="group border-border hover:border-primary/20 hover:bg-primary/5 flex flex-col items-end gap-2 rounded-xl border p-4 text-right transition-colors duration-150"
+                  className="group border-border hover:border-primary/20 hover:bg-primary/5 flex flex-col items-end gap-1.5 rounded-lg border p-3 text-right transition-colors duration-150 sm:gap-2 sm:rounded-xl sm:p-4"
                 >
-                  <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
+                  <span className="text-muted-foreground inline-flex items-center gap-1 text-[10px] sm:text-xs">
                     Next
-                    <ArrowRight className="h-3 w-3 transition-transform duration-150 group-hover:translate-x-0.5" />
+                    <ArrowRight className="h-2.5 w-2.5 transition-transform duration-150 group-hover:translate-x-0.5 sm:h-3 sm:w-3" />
                   </span>
-                  <span className="group-hover:text-primary font-semibold transition-colors duration-150">
+                  <span className="group-hover:text-primary text-sm font-semibold transition-colors duration-150 sm:text-base">
                     {next.title}
                   </span>
                 </Link>

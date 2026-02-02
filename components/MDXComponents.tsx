@@ -8,7 +8,7 @@ import TableWrapper from './TableWrapper'
 import { Callout } from './mdx/Callout'
 import { Accordion } from './mdx/Accordion'
 import { Tabs } from './mdx/Tabs'
-import { Metric } from './mdx/Metric'
+import { Metric, MetricGrid } from './mdx/Metric'
 import { RcaRoot, RcaItem } from './mdx/RCA'
 import { Step } from './mdx/Step'
 import { Figure } from './mdx/Figure'
@@ -27,6 +27,7 @@ export const components: MDXComponents = {
   Accordion,
   Tabs,
   Metric,
+  MetricGrid,
   RcaRoot,
   RcaItem,
   Step,

@@ -1,20 +1,32 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import mermaid from 'mermaid'
 import { useTheme } from 'next-themes'
+import { AlertCircle, Code } from 'lucide-react'
 
 // Generate a random ID for the mermaid diagram
 const randomId = () => `mermaid-diagram-${Math.round(Math.random() * 10000)}`
 
-const Mermaid = ({ chart }: { chart: string }) => {
+interface MermaidProps {
+  chart: string
+}
+
+const Mermaid = ({ chart }: MermaidProps) => {
   const [svg, setSvg] = useState('')
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
   const { resolvedTheme } = useTheme()
+  const renderAttempted = useRef(false)
 
   useEffect(() => {
+    // Prevent multiple render attempts for the same chart
+    if (renderAttempted.current) return
+
     const renderChart = async () => {
-      console.log('Mermaid: Attempting to render chart:', chart?.substring(0, 100))
+      setIsLoading(true)
+      setError(null)
+
       try {
         const id = randomId()
         const mermaidTheme = resolvedTheme === 'dark' ? 'dark' : 'default'
@@ -23,17 +35,28 @@ const Mermaid = ({ chart }: { chart: string }) => {
           theme: mermaidTheme,
           securityLevel: 'loose',
           startOnLoad: false,
+          fontFamily: 'IBM Plex Sans, Pretendard, sans-serif',
+          flowchart: {
+            htmlLabels: true,
+            useMaxWidth: true,
+          },
         })
 
-        // The render function returns an object with the svg code
+        // Debug: log the chart content in development
+        if (process.env.NODE_ENV === 'development') {
+          console.log('Mermaid rendering chart:', chart.substring(0, 100))
+        }
+
+        renderAttempted.current = true
         const { svg: svgCode } = await mermaid.render(id, chart)
-        console.log('Mermaid: Successfully rendered')
         setSvg(svgCode)
-        setError(false)
       } catch (e) {
-        console.error('Failed to render mermaid chart:', e)
-        console.error('Chart content was:', chart)
-        setError(true)
+        const errorMessage = e instanceof Error ? e.message : 'Unknown error'
+        console.error('Mermaid render error:', errorMessage)
+        console.error('Chart content:', chart)
+        setError(errorMessage)
+      } finally {
+        setIsLoading(false)
       }
     }
 
@@ -42,13 +65,57 @@ const Mermaid = ({ chart }: { chart: string }) => {
     }
   }, [chart, resolvedTheme])
 
+  // Reset render attempt when chart changes
+  useEffect(() => {
+    renderAttempted.current = false
+  }, [chart])
+
+  if (isLoading) {
+    return (
+      <div className="bg-muted/30 my-6 flex items-center justify-center rounded-xl py-12 sm:my-8">
+        <div className="text-muted-foreground text-sm">Loading diagram...</div>
+      </div>
+    )
+  }
+
   if (error) {
-    return <div className="text-red-500">Failed to render diagram</div>
+    return (
+      <div className="border-border bg-muted/20 my-6 space-y-3 rounded-xl border p-4 sm:my-8">
+        <div className="flex items-center gap-2">
+          <AlertCircle className="text-destructive h-4 w-4" />
+          <span className="text-destructive text-sm font-medium">Failed to render diagram</span>
+        </div>
+        {process.env.NODE_ENV === 'development' && (
+          <details className="text-muted-foreground text-xs">
+            <summary className="hover:text-foreground cursor-pointer">Show details</summary>
+            <pre className="bg-muted mt-2 overflow-auto rounded p-2 text-[10px]">
+              Error: {error}
+              {'\n\n'}
+              Chart:
+              {'\n'}
+              {chart.substring(0, 500)}
+              {chart.length > 500 ? '...' : ''}
+            </pre>
+          </details>
+        )}
+        {/* Fallback: show the raw code */}
+        <details className="text-muted-foreground text-xs">
+          <summary className="hover:text-foreground flex cursor-pointer items-center gap-1">
+            <Code className="h-3 w-3" />
+            Show raw mermaid code
+          </summary>
+          <pre className="bg-muted mt-2 overflow-auto rounded p-3 text-xs">{chart}</pre>
+        </details>
+      </div>
+    )
   }
 
   return (
-    <div className="my-8 flex justify-center overflow-x-auto">
-      <div dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className="my-6 flex justify-center overflow-x-auto sm:my-8">
+      <div
+        className="mermaid-diagram max-w-full [&_svg]:max-w-full"
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
     </div>
   )
 }

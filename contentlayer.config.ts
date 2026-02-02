@@ -171,6 +171,7 @@ async function createCategoryCount(allBlogs) {
     'Study > Books': 0,
     'Study > Papers': 0,
     ETC: 0,
+    'ETC > Retrospect': 0,
   }
   allBlogs.forEach((file) => {
     if (file.categories && (!isProduction || file.draft !== true)) {

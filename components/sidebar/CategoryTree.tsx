@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { ChevronRight, ChevronDown, FolderOpen, Folder } from 'lucide-react'
+import { ChevronRight, ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type CategoryNode = {
@@ -99,35 +99,29 @@ function CategoryItem({
           onSelectCategory(isSelected ? null : fullPath)
         }}
         className={cn(
-          'hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors',
-          isSelected && 'bg-primary/10 text-primary font-medium',
-          depth > 0 && 'ml-4'
+          'hover:text-primary flex w-full items-center py-1 text-sm transition-colors',
+          isSelected ? 'text-primary font-medium' : 'text-muted-foreground',
+          depth === 0 && 'pl-0',
+          depth === 1 && 'pl-4',
+          depth >= 2 && 'pl-8'
         )}
       >
+        {/* Expand/Collapse indicator for items with children */}
         {hasChildren ? (
-          isOpen ? (
-            <ChevronDown className="text-muted-foreground h-4 w-4 shrink-0" />
-          ) : (
-            <ChevronRight className="text-muted-foreground h-4 w-4 shrink-0" />
-          )
+          <span className="mr-1 flex h-4 w-4 shrink-0 items-center justify-center">
+            {isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          </span>
         ) : (
-          <span className="w-4" />
+          <span className="mr-1 w-4" />
         )}
-        {hasChildren ? (
-          isOpen ? (
-            <FolderOpen className="text-muted-foreground h-4 w-4 shrink-0" />
-          ) : (
-            <Folder className="text-muted-foreground h-4 w-4 shrink-0" />
-          )
-        ) : (
-          <span className="bg-muted-foreground/50 h-1.5 w-1.5 rounded-full" />
-        )}
+
+        {/* Category name and count */}
         <span className="flex-1 truncate text-left">{node.name}</span>
-        <span className="text-muted-foreground text-xs">({totalCount})</span>
+        <span className="ml-1 shrink-0 font-mono text-xs tabular-nums">({totalCount})</span>
       </button>
 
       {hasChildren && isOpen && (
-        <div className="mt-1">
+        <div>
           {node.children.map((child) => (
             <CategoryItem
               key={child.name}
@@ -153,35 +147,28 @@ export default function CategoryTree({
   const totalCount = useMemo(() => getTotalCount(tree), [tree])
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between px-2">
-        <h3 className="text-muted-foreground text-sm font-semibold">Categories</h3>
-      </div>
-
+    <div className="space-y-1">
       {/* All Posts */}
       <button
         onClick={() => onSelectCategory(null)}
         className={cn(
-          'hover:bg-muted flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium transition-colors',
-          selectedCategory === null && 'bg-primary/10 text-primary'
+          'hover:text-primary flex w-full items-center py-1 text-sm transition-colors',
+          selectedCategory === null ? 'text-primary font-medium' : 'text-muted-foreground'
         )}
       >
-        <FolderOpen className="h-4 w-4 shrink-0" />
-        <span className="flex-1 text-left">All Posts</span>
-        <span className="text-muted-foreground text-xs">({totalCount})</span>
+        <span className="flex-1 text-left">All</span>
+        <span className="ml-1 shrink-0 font-mono text-xs tabular-nums">({totalCount})</span>
       </button>
 
       {/* Category Tree */}
-      <div className="space-y-1">
-        {tree.map((node) => (
-          <CategoryItem
-            key={node.name}
-            node={node}
-            selectedCategory={selectedCategory}
-            onSelectCategory={onSelectCategory}
-          />
-        ))}
-      </div>
+      {tree.map((node) => (
+        <CategoryItem
+          key={node.name}
+          node={node}
+          selectedCategory={selectedCategory}
+          onSelectCategory={onSelectCategory}
+        />
+      ))}
     </div>
   )
 }
