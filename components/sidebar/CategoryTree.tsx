@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { ChevronRight, ChevronDown } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type CategoryNode = {
@@ -99,29 +99,41 @@ function CategoryItem({
           onSelectCategory(isSelected ? null : fullPath)
         }}
         className={cn(
-          'hover:text-primary flex w-full items-center py-1 text-sm transition-colors',
-          isSelected ? 'text-primary font-medium' : 'text-muted-foreground',
-          depth === 0 && 'pl-0',
-          depth === 1 && 'pl-4',
-          depth >= 2 && 'pl-8'
+          'group flex w-full items-center gap-1 rounded-lg py-1.5 text-sm transition-all duration-200',
+          isSelected ? 'text-primary font-medium' : 'text-muted-foreground hover:text-foreground',
+          depth === 0 && 'pl-1',
+          depth === 1 && 'pl-5',
+          depth >= 2 && 'pl-9'
         )}
       >
         {/* Expand/Collapse indicator for items with children */}
         {hasChildren ? (
-          <span className="mr-1 flex h-4 w-4 shrink-0 items-center justify-center">
-            {isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          <span
+            className={cn(
+              'flex h-4 w-4 shrink-0 items-center justify-center transition-transform duration-200',
+              isOpen && 'rotate-90'
+            )}
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
           </span>
         ) : (
-          <span className="mr-1 w-4" />
+          <span className="w-4" />
         )}
 
-        {/* Category name and count */}
-        <span className="flex-1 truncate text-left">{node.name}</span>
-        <span className="ml-1 shrink-0 font-mono text-xs tabular-nums">({totalCount})</span>
+        {/* Category name and count - inline style */}
+        <span className="truncate">{node.name}</span>
+        <span
+          className={cn(
+            'text-xs tabular-nums transition-colors duration-200',
+            isSelected ? 'text-primary/70' : 'text-muted-foreground/60'
+          )}
+        >
+          {totalCount}
+        </span>
       </button>
 
       {hasChildren && isOpen && (
-        <div>
+        <div className="mt-0.5">
           {node.children.map((child) => (
             <CategoryItem
               key={child.name}
@@ -147,17 +159,26 @@ export default function CategoryTree({
   const totalCount = useMemo(() => getTotalCount(tree), [tree])
 
   return (
-    <div className="space-y-1">
+    <div className="space-y-0.5 px-1">
       {/* All Posts */}
       <button
         onClick={() => onSelectCategory(null)}
         className={cn(
-          'hover:text-primary flex w-full items-center py-1 text-sm transition-colors',
-          selectedCategory === null ? 'text-primary font-medium' : 'text-muted-foreground'
+          'flex w-full items-center gap-2 rounded-lg py-1.5 pl-1 text-sm transition-all duration-200',
+          selectedCategory === null
+            ? 'text-primary font-medium'
+            : 'text-muted-foreground hover:text-foreground'
         )}
       >
-        <span className="flex-1 text-left">All</span>
-        <span className="ml-1 shrink-0 font-mono text-xs tabular-nums">({totalCount})</span>
+        <span>All</span>
+        <span
+          className={cn(
+            'text-xs tabular-nums transition-colors duration-200',
+            selectedCategory === null ? 'text-primary/70' : 'text-muted-foreground/60'
+          )}
+        >
+          {totalCount}
+        </span>
       </button>
 
       {/* Category Tree */}

@@ -155,23 +155,21 @@ async function createCategoryCount(allBlogs) {
   // Category structure - dynamically grows with posts
   // These are seed categories, any new ones from MDX files will be added automatically
   const categoryCount: Record<string, number> = {
-    Backend: 0,
-    'Backend > Java': 0,
-    'Backend > Spring': 0,
-    'Backend > Architecture': 0,
-    Data: 0,
-    'Data > Database': 0,
-    Infra: 0,
-    'Infra > Docker': 0,
-    'Infra > Cloud': 0,
-    CS: 0,
-    'CS > OS': 0,
-    'CS > Network': 0,
-    Study: 0,
-    'Study > Books': 0,
-    'Study > Papers': 0,
-    ETC: 0,
-    'ETC > Retrospect': 0,
+    Engineering: 0,
+    'Engineering > Backend': 0,
+    'Engineering > Troubleshooting': 0,
+    'Engineering > Infrastructure': 0,
+
+    System: 0,
+    'System > Deep Dive': 0,
+    'System > Architecture': 0,
+
+    Insight: 0,
+    'Insight > Review': 0,
+    'Insight > Archive': 0,
+
+    Experience: 0,
+    'Experience > Retrospect': 0,
   }
   allBlogs.forEach((file) => {
     if (file.categories && (!isProduction || file.draft !== true)) {

@@ -3,7 +3,7 @@ const siteMetadata = {
   title: 'jjun의 개발 블로그',
   author: 'Yejun Park',
   headerTitle: 'JJUN Dev-Log',
-  description: 'Backend Engineer',
+  description: 'Backend Developer',
   language: 'ko-KR',
   theme: 'system',
   siteUrl: 'https://tailwind-nextjs-starter-blog.vercel.app',

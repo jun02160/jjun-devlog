@@ -193,10 +193,10 @@ export default function PostLayout({
           </div>
         </header>
 
-        <div className="relative mx-auto max-w-5xl px-0 lg:px-4">
+        <div className="relative mx-auto max-w-5xl">
           <div className="grid grid-cols-12 gap-x-8 lg:gap-x-12">
             {/* Main content */}
-            <div className="col-span-12 lg:col-span-9">
+            <div className="col-span-12 lg:col-span-9 lg:pl-4">
               {/* Summary callout */}
               {summary && (
                 <div className="from-primary/5 to-accent/5 relative mb-8 overflow-hidden rounded-xl bg-gradient-to-br p-4 sm:mb-12 sm:rounded-2xl sm:p-6">

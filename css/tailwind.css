@@ -227,6 +227,33 @@ Custom Prose for Editorial Style
   }
 }
 
+/* Heading anchor link styling */
+.content-header-link {
+  @apply text-muted-foreground/40 hover:text-primary absolute top-1/2 -left-6 -translate-y-1/2 opacity-0 transition-all;
+}
+
+.content-header-link svg {
+  @apply h-4 w-4;
+}
+
+.prose h2,
+.prose h3 {
+  @apply relative;
+}
+
+/* Show on hover (desktop only) */
+.prose h2:hover .content-header-link,
+.prose h3:hover .content-header-link {
+  @apply text-primary/60 opacity-100;
+}
+
+/* Hide on mobile - simplifies layout */
+@media (max-width: 1023px) {
+  .content-header-link {
+    @apply hidden;
+  }
+}
+
 /* Utility classes */
 .task-list-item::before {
   @apply hidden;

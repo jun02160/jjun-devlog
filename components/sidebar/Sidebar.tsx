@@ -36,11 +36,11 @@ export default function Sidebar({
         <div className="px-2">
           <button
             onClick={onSearchOpen}
-            className="border-input ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring text-muted-foreground hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-md border bg-transparent px-3 py-2 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="bg-muted/50 hover:bg-muted text-muted-foreground hover:text-foreground group flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-all duration-200"
           >
-            <Search className="h-4 w-4" />
-            <span>Search posts...</span>
-            <kbd className="bg-muted pointer-events-none ml-auto inline-flex h-5 items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium select-none">
+            <Search className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+            <span className="flex-1 text-left">Search posts...</span>
+            <kbd className="bg-background/80 pointer-events-none inline-flex h-5 items-center gap-0.5 rounded-md border px-1.5 font-mono text-[10px] font-medium opacity-70 shadow-sm select-none">
               <span className="text-xs">⌘</span>K
             </kbd>
           </button>
