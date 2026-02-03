@@ -185,9 +185,21 @@ export default function Main({ posts, featuredPosts, categoryData, tagCount }: M
                 <h2 className="text-xl font-bold">Featured</h2>
               </div>
 
-              <div className="grid gap-4 md:grid-cols-2 md:grid-rows-2">
+              <div
+                className={`grid gap-4 ${
+                  featuredPosts.length === 1
+                    ? 'grid-cols-1'
+                    : featuredPosts.length === 2
+                      ? 'md:grid-cols-2'
+                      : 'md:grid-cols-2 md:grid-rows-2'
+                }`}
+              >
                 {featuredPosts.slice(0, 3).map((post, index) => (
-                  <FeaturedCard key={post.slug} post={post} isMain={index === 0} />
+                  <FeaturedCard
+                    key={post.slug}
+                    post={post}
+                    isMain={index === 0 && featuredPosts.length >= 2}
+                  />
                 ))}
               </div>
             </section>
