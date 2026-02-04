@@ -85,6 +85,19 @@ const Mermaid = ({ chart }: MermaidProps) => {
             nodeSpacing: 50,
             rankSpacing: 60,
           },
+          sequence: {
+            diagramMarginX: 40,
+            diagramMarginY: 25,
+            actorMargin: 60,
+            width: 150,
+            height: 45,
+            boxMargin: 10,
+            boxTextMargin: 6,
+            noteMargin: 12,
+            messageMargin: 40,
+            mirrorActors: true,
+            useMaxWidth: false,
+          },
         })
 
         // Debug: log the chart content in development
@@ -158,7 +171,7 @@ const Mermaid = ({ chart }: MermaidProps) => {
   return (
     <div className="my-6 flex justify-center overflow-x-auto sm:my-8">
       <div
-        className="mermaid-diagram max-w-full [&_svg]:max-w-full"
+        className="mermaid-diagram [&_svg]:max-w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     </div>
