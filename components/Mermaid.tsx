@@ -31,14 +31,59 @@ const Mermaid = ({ chart }: MermaidProps) => {
         const id = randomId()
         const mermaidTheme = resolvedTheme === 'dark' ? 'dark' : 'default'
 
+        // Custom theme with blog's design system colors
+        const themeVariables =
+          resolvedTheme === 'dark'
+            ? {
+                primaryColor: '#ff6b6b',
+                primaryTextColor: '#ffffff',
+                primaryBorderColor: '#ff8a8a',
+                secondaryColor: '#4ecdc4',
+                secondaryTextColor: '#1a1a2e',
+                secondaryBorderColor: '#6ed9d2',
+                tertiaryColor: '#2d2d44',
+                tertiaryTextColor: '#e0e0e0',
+                tertiaryBorderColor: '#3d3d5c',
+                lineColor: '#6b7280',
+                textColor: '#e0e0e0',
+                mainBkg: '#1f1f35',
+                nodeBorder: '#4b5563',
+                clusterBkg: '#252542',
+                titleColor: '#ffffff',
+                edgeLabelBackground: '#1f1f35',
+              }
+            : {
+                primaryColor: '#ff6b6b',
+                primaryTextColor: '#1a1a2e',
+                primaryBorderColor: '#ff8a8a',
+                secondaryColor: '#4ecdc4',
+                secondaryTextColor: '#1a1a2e',
+                secondaryBorderColor: '#3dbdb5',
+                tertiaryColor: '#f8f9fa',
+                tertiaryTextColor: '#1a1a2e',
+                tertiaryBorderColor: '#e9ecef',
+                lineColor: '#6b7280',
+                textColor: '#1a1a2e',
+                mainBkg: '#ffffff',
+                nodeBorder: '#d1d5db',
+                clusterBkg: '#f3f4f6',
+                titleColor: '#1a1a2e',
+                edgeLabelBackground: '#ffffff',
+              }
+
         mermaid.initialize({
-          theme: mermaidTheme,
+          theme: 'base',
+          themeVariables,
           securityLevel: 'loose',
           startOnLoad: false,
-          fontFamily: 'IBM Plex Sans, Pretendard, sans-serif',
+          fontFamily: 'system-ui, Pretendard, sans-serif',
           flowchart: {
             htmlLabels: true,
             useMaxWidth: true,
+            curve: 'basis',
+            padding: 20,
+            nodeSpacing: 50,
+            rankSpacing: 60,
           },
         })
 

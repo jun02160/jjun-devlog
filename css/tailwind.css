@@ -206,8 +206,12 @@ Custom Prose for Editorial Style
     }
 
     & pre {
-      @apply my-8 overflow-hidden rounded-xl border border-[#3e4451];
+      @apply my-8 overflow-x-auto rounded-xl border border-[#3e4451];
       background-color: #282c34 !important;
+    }
+
+    & pre code {
+      @apply block min-w-max;
     }
 
     & code:not(pre code) {
