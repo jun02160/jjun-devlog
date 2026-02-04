@@ -28,7 +28,7 @@ export default function Sidebar({
   onSearchOpen,
 }: SidebarProps) {
   return (
-    <aside className="sticky top-24 hidden h-fit w-[280px] shrink-0 lg:block">
+    <aside className="sticky top-24 hidden h-fit w-[240px] shrink-0 lg:block">
       <div className="space-y-6">
         <ProfileCard />
 

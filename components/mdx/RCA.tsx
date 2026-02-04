@@ -1,6 +1,44 @@
+import React from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+
+// Convert backtick-wrapped text to <code> elements
+function processInlineCode(children: React.ReactNode): React.ReactNode {
+  if (typeof children === 'string') {
+    const parts = children.split(/(`[^`]+`)/)
+    if (parts.length === 1) return children
+
+    return parts.map((part, i) => {
+      if (part.startsWith('`') && part.endsWith('`')) {
+        return (
+          <code
+            key={i}
+            className="bg-primary/10 text-primary rounded px-1.5 py-0.5 text-sm font-medium"
+          >
+            {part.slice(1, -1)}
+          </code>
+        )
+      }
+      return part
+    })
+  }
+
+  if (React.isValidElement<{ children?: React.ReactNode }>(children) && children.props?.children) {
+    return React.cloneElement(children, {
+      ...children.props,
+      children: processInlineCode(children.props.children),
+    })
+  }
+
+  if (Array.isArray(children)) {
+    return children.map((child, i) => (
+      <React.Fragment key={i}>{processInlineCode(child)}</React.Fragment>
+    ))
+  }
+
+  return children
+}
 
 interface RcaRootProps {
   children: React.ReactNode
@@ -43,7 +81,7 @@ export function RcaItem({ title, result, children }: RcaItemProps) {
     <Card className="border-border/50 overflow-hidden">
       <CardHeader
         className={cn(
-          'flex flex-row items-center justify-between gap-2 px-3 py-2 sm:px-4 sm:py-3',
+          'flex flex-row items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-3',
           config.headerClassName
         )}
       >
@@ -54,7 +92,9 @@ export function RcaItem({ title, result, children }: RcaItemProps) {
           {result}
         </Badge>
       </CardHeader>
-      <CardContent className="px-3 py-2 text-xs sm:px-4 sm:py-3 sm:text-sm">{children}</CardContent>
+      <CardContent className="px-4 py-3 text-xs sm:px-5 sm:py-4 sm:text-sm">
+        {processInlineCode(children)}
+      </CardContent>
     </Card>
   )
 }

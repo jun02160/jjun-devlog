@@ -1,5 +1,40 @@
+import React from 'react'
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
+
+// Convert backtick-wrapped text to <code> elements
+function processInlineCode(children: React.ReactNode): React.ReactNode {
+  if (typeof children === 'string') {
+    const parts = children.split(/(`[^`]+`)/)
+    if (parts.length === 1) return children
+
+    return parts.map((part, i) => {
+      if (part.startsWith('`') && part.endsWith('`')) {
+        return (
+          <code key={i} className="rounded bg-black/5 px-1 py-0.5 text-[0.9em] dark:bg-white/10">
+            {part.slice(1, -1)}
+          </code>
+        )
+      }
+      return part
+    })
+  }
+
+  if (React.isValidElement<{ children?: React.ReactNode }>(children) && children.props?.children) {
+    return React.cloneElement(children, {
+      ...children.props,
+      children: processInlineCode(children.props.children),
+    })
+  }
+
+  if (Array.isArray(children)) {
+    return children.map((child, i) => (
+      <React.Fragment key={i}>{processInlineCode(child)}</React.Fragment>
+    ))
+  }
+
+  return children
+}
 
 interface CalloutProps {
   type?: 'default' | 'info' | 'warning' | 'error' | 'success'
@@ -65,7 +100,7 @@ export function Callout({ type = 'default', title, children }: CalloutProps) {
   return (
     <div
       className={cn(
-        'my-4 flex gap-3 rounded-xl border p-3 sm:my-6 sm:gap-4 sm:p-4',
+        'my-4 flex gap-3 rounded-xl border p-4 sm:my-6 sm:gap-4 sm:p-5',
         containerClassName
       )}
       role="alert"
@@ -83,10 +118,12 @@ export function Callout({ type = 'default', title, children }: CalloutProps) {
       {/* Content */}
       <div className="min-w-0 flex-1 pt-0.5">
         {title && (
-          <h5 className={cn('mb-1 text-sm font-semibold sm:text-base', titleClassName)}>{title}</h5>
+          <h5 className={cn('mb-1.5 text-sm font-semibold sm:text-base', titleClassName)}>
+            {title}
+          </h5>
         )}
-        <div className="text-foreground/80 text-xs leading-relaxed sm:text-sm [&_code]:rounded [&_code]:bg-black/5 [&_code]:px-1 [&_code]:py-0.5 [&_code]:text-[0.9em] [&_code]:dark:bg-white/10 [&_p]:mb-2 [&_p]:last:mb-0">
-          {children}
+        <div className="text-foreground/80 text-xs leading-relaxed sm:text-sm [&_code]:rounded [&_code]:bg-black/5 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:text-[0.9em] [&_code]:dark:bg-white/10 [&_p]:mb-2 [&_p]:last:mb-0 [&_pre]:my-3 [&_pre]:rounded-lg">
+          {processInlineCode(children)}
         </div>
       </div>
     </div>
