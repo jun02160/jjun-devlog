@@ -152,6 +152,11 @@ Accent: Mint #4ECDC4
   h6 {
     @apply font-bold tracking-tight;
   }
+  /* Remove default typography backticks from all inline code */
+  code::before,
+  code::after {
+    content: none !important;
+  }
 }
 
 /*
@@ -207,6 +212,12 @@ Custom Prose for Editorial Style
 
     & code:not(pre code) {
       @apply bg-primary/10 text-primary rounded px-1.5 py-0.5 text-sm font-medium;
+    }
+
+    /* Remove default typography backticks from inline code */
+    & code::before,
+    & code::after {
+      content: none;
     }
 
     & a {
