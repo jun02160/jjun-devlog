@@ -1,0 +1,480 @@
+---
+title: 'MDX 컴포넌트 가이드'
+date: '2026-02-05'
+tags: ['Guide', 'MDX', 'Components']
+draft: false
+summary: '블로그에서 사용 가능한 모든 커스텀 MDX 컴포넌트 사용법 가이드입니다.'
+categories: ['Guide']
+---
+
+## 목차
+
+<TOCInline toc={props.toc} />
+
+---
+
+## 1. Callout
+
+정보, 경고, 에러, 성공 메시지를 강조할 때 사용합니다.
+
+### 사용법
+
+```jsx
+<Callout type="info" title="제목">
+  내용을 여기에 작성합니다.
+</Callout>
+```
+
+### 예시
+
+<Callout type="info" title="Info">
+  유용한 정보나 팁을 전달할 때 사용합니다.
+</Callout>
+
+<Callout type="warning" title="Warning">
+  주의가 필요한 내용을 경고할 때 사용합니다.
+</Callout>
+
+<Callout type="error" title="Error">
+  오류나 위험한 상황을 알릴 때 사용합니다.
+</Callout>
+
+<Callout type="success" title="Success">
+  성공적인 결과나 완료된 작업을 표시할 때 사용합니다.
+</Callout>
+
+### Props
+
+| Prop    | Type                                          | Default     | Description   |
+| ------- | --------------------------------------------- | ----------- | ------------- |
+| `type`  | `'info' \| 'warning' \| 'error' \| 'success'` | `'default'` | 콜아웃 스타일 |
+| `title` | `string`                                      | -           | 콜아웃 제목   |
+
+---
+
+## 2. Accordion
+
+접을 수 있는 컨텐츠 영역입니다. 긴 코드나 부가 설명을 숨길 때 유용합니다.
+
+### 사용법
+
+```jsx
+<Accordion title="클릭하여 펼치기">숨겨진 내용이 여기에 표시됩니다.</Accordion>
+```
+
+### 예시
+
+<Accordion title="상세 로그 보기">
+```bash
+$ npm run build
+> build
+> next build
+
+[INFO] Generating static pages (12/12)
+[INFO] Finalizing page optimization...
+[SUCCESS] Build complete in 32s.
+
+````
+</Accordion>
+
+<Accordion title="구현 코드 보기">
+```typescript
+interface User {
+  id: string;
+  name: string;
+  email: string;
+}
+
+function getUser(id: string): Promise<User> {
+  return fetch(`/api/users/${id}`).then(res => res.json());
+}
+````
+
+</Accordion>
+
+---
+
+## 3. Tabs
+
+여러 옵션을 탭으로 구분하여 보여줄 때 사용합니다.
+
+### 사용법
+
+```jsx
+<Tabs
+  items={[
+    { value: 'tab1', label: 'Tab 1', content: <div>내용 1</div> },
+    { value: 'tab2', label: 'Tab 2', content: <div>내용 2</div> },
+  ]}
+/>
+```
+
+### 예시
+
+<Tabs
+  items={[
+    {
+      value: 'npm',
+      label: 'npm',
+      content: (
+        <div className="bg-muted rounded-md p-4">
+          <code>npm install package-name</code>
+        </div>
+      ),
+    },
+    {
+      value: 'yarn',
+      label: 'Yarn',
+      content: (
+        <div className="bg-muted rounded-md p-4">
+          <code>yarn add package-name</code>
+        </div>
+      ),
+    },
+    {
+      value: 'pnpm',
+      label: 'pnpm',
+      content: (
+        <div className="bg-muted rounded-md p-4">
+          <code>pnpm add package-name</code>
+        </div>
+      ),
+    },
+  ]}
+/>
+
+---
+
+## 4. Metric
+
+핵심 지표나 통계를 시각적으로 강조할 때 사용합니다.
+
+### 사용법
+
+```jsx
+<Metric label="레이블" value="값" trend="+10%" trendDir="up" />
+```
+
+### 예시
+
+<div className="flex flex-wrap gap-4">
+  <Metric label="Lighthouse Score" value="98/100" trend="+12%" trendDir="up" />
+  <Metric label="First Contentful Paint" value="0.8s" trend="-0.2s" trendDir="up" />
+  <Metric label="Bundle Size" value="84kb" trend="+2kb" trendDir="down" />
+</div>
+
+### Props
+
+| Prop       | Type             | Description                      |
+| ---------- | ---------------- | -------------------------------- |
+| `label`    | `string`         | 지표 이름                        |
+| `value`    | `string`         | 지표 값                          |
+| `trend`    | `string`         | 변화량 (선택)                    |
+| `trendDir` | `'up' \| 'down'` | 트렌드 방향 (up=좋음, down=나쁨) |
+
+---
+
+## 5. Step
+
+단계별 프로세스를 설명할 때 사용합니다.
+
+### 사용법
+
+```jsx
+<Step number="1" title="첫 번째 단계">
+  단계 설명을 작성합니다.
+</Step>
+```
+
+### 예시
+
+<Step number="1" title="프로젝트 초기화">
+  `npx create-next-app@latest`를 실행하여 새 Next.js 프로젝트를 생성합니다.
+</Step>
+
+<Step number="2" title="의존성 설치">
+  필요한 패키지들을 설치합니다: `npm install tailwindcss postcss autoprefixer`
+</Step>
+
+<Step number="3" title="설정 파일 생성">
+  `tailwind.config.js` 파일을 생성하고 필요한 설정을 추가합니다.
+</Step>
+
+---
+
+## 6. RCA (Root Cause Analysis)
+
+장애 분석이나 디버깅 과정을 문서화할 때 사용합니다.
+
+### 사용법
+
+```jsx
+<RcaRoot>
+  <RcaItem title="제목" result="success">
+    내용
+  </RcaItem>
+</RcaRoot>
+```
+
+### 예시
+
+<RcaRoot>
+  <RcaItem title="문제 상황" result="failure">
+    사용자들이 로그인 시 502 에러를 경험했습니다. 발생 시간: 14:00 ~ 14:15 UTC
+  </RcaItem>
+  <RcaItem title="가설 1: DB 지연" result="success">
+    RDS 메트릭 확인 결과, `sessions` 테이블에 인덱스 누락으로 CPU 99% 도달
+  </RcaItem>
+  <RcaItem title="해결 및 예방" result="prevention">
+    인덱스 추가 및 쿼리 타임아웃 설정 적용
+  </RcaItem>
+</RcaRoot>
+
+### Result 옵션
+
+| Value         | Description      |
+| ------------- | ---------------- |
+| `success`     | 원인 발견 / 성공 |
+| `failure`     | 문제 발생 / 실패 |
+| `in-progress` | 진행 중          |
+| `prevention`  | 예방 조치        |
+
+---
+
+## 7. Figure
+
+이미지에 캡션을 추가할 때 사용합니다.
+
+### 사용법
+
+```jsx
+<Figure src="/path/to/image.jpg" alt="대체 텍스트" caption="이미지 설명" />
+```
+
+### 예시
+
+<Figure
+  src="/static/images/ocean.jpeg"
+  alt="바다 사진"
+  caption="Figure 1: 이미지 캡션이 여기에 표시됩니다."
+/>
+
+---
+
+## 8. LinkCard
+
+외부 링크를 카드 형태로 표시합니다.
+
+### 사용법
+
+```jsx
+<LinkCard
+  href="https://example.com"
+  title="사이트 제목"
+  description="사이트 설명"
+  hostname="example.com"
+/>
+```
+
+### 예시
+
+<LinkCard
+  href="https://nextjs.org"
+  title="Next.js"
+  description="The React Framework for the Web. Used by some of the world's largest companies."
+  hostname="nextjs.org"
+/>
+
+<LinkCard
+  href="https://tailwindcss.com"
+  title="Tailwind CSS"
+  description="A utility-first CSS framework for rapid UI development."
+  hostname="tailwindcss.com"
+/>
+
+---
+
+## 9. Mermaid 다이어그램
+
+플로우차트, 시퀀스 다이어그램 등을 그릴 수 있습니다.
+
+### 사용법
+
+````markdown
+```mermaid
+graph TD
+    A[시작] --> B{조건}
+    B -- Yes --> C[결과 1]
+    B -- No --> D[결과 2]
+```
+````
+
+### Flowchart 예시
+
+```mermaid
+graph TD
+    A[요청 수신] --> B{캐시 확인}
+    B -- Hit --> C[캐시 반환]
+    B -- Miss --> D[DB 조회]
+    D --> E[캐시 저장]
+    E --> F[응답 반환]
+    C --> F
+```
+
+### Sequence Diagram 예시
+
+```mermaid
+sequenceDiagram
+    participant Client
+    participant API
+    participant Cache
+    participant DB
+
+    Client->>API: GET /users/123
+    API->>Cache: Check cache
+    Cache-->>API: Cache miss
+    API->>DB: Query user
+    DB-->>API: User data
+    API->>Cache: Store in cache
+    API-->>Client: Return user
+```
+
+<Callout type="info" title="Mermaid 팁">
+  괄호 `()`가 포함된 텍스트는 따옴표로 감싸세요: `E["run() 시작"]`
+</Callout>
+
+---
+
+## 10. 코드 블록
+
+### 기본 코드 블록
+
+```typescript
+interface Post {
+  title: string
+  date: string
+  tags: string[]
+}
+
+function formatPost(post: Post): string {
+  return `${post.title} - ${post.date}`
+}
+```
+
+### 파일명 표시
+
+```typescript:example.ts
+export const greeting = (name: string) => {
+  return `Hello, ${name}!`;
+};
+```
+
+### 라인 하이라이트
+
+```javascript {2,4-6}
+function example() {
+  const highlighted = true // 이 줄이 하이라이트됨
+  const normal = false
+  return {
+    highlighted,
+    normal,
+  }
+}
+```
+
+### Changed Log
+
+```diff-js:siteMetadata.js
+analytics: {
+-   umamiAnalytics: {
+-     // We use an env variable for this site to avoid other users cloning our analytics ID
+-     umamiWebsiteId: process.env.NEXT_UMAMI_ID, // e.g. 123e4567-e89b-12d3-a456-426614174000
+-   },
++    plausibleAnalytics: {
++      plausibleDataDomain: '', // e.g. tailwind-nextjs-starter-blog.vercel.app
++    },
+},
+```
+
+---
+
+## 11. 테이블
+
+### 기본 테이블
+
+| 기능      | 설명              | 상태 |
+| --------- | ----------------- | ---- |
+| Callout   | 강조 박스         | ✅   |
+| Accordion | 접을 수 있는 영역 | ✅   |
+| Tabs      | 탭 UI             | ✅   |
+| Metric    | 지표 표시         | ✅   |
+| Mermaid   | 다이어그램        | ✅   |
+
+---
+
+## 12. 인용구 (Blockquote)
+
+> 좋은 코드는 그 자체로 최고의 문서다. 주석을 달아야 할 것 같으면, 코드를 더 명확하게 만들어라.
+>
+> — Steve McConnell
+
+---
+
+## 13. 수식 (KaTeX)
+
+인라인 수식: $E = mc^2$
+
+블록 수식:
+
+$$
+\frac{n!}{k!(n-k)!} = \binom{n}{k}
+$$
+
+---
+
+## 14. 이미지
+
+### 기본 이미지
+
+![Ocean](/static/images/ocean.jpeg)
+
+### 크기 조절
+
+<Image src="/static/images/ocean.jpeg" alt="Ocean" width={600} height={400} />
+
+---
+
+## Quick Reference
+
+````jsx
+// Callout
+<Callout type="info|warning|error|success" title="제목">내용</Callout>
+
+// Accordion
+<Accordion title="제목">내용</Accordion>
+
+// Tabs
+<Tabs items={[{ value: 'id', label: '라벨', content: <div>내용</div> }]} />
+
+// Metric
+<Metric label="라벨" value="값" trend="+10%" trendDir="up|down" />
+
+// Step
+<Step number="1" title="제목">내용</Step>
+
+// RCA
+<RcaRoot>
+  <RcaItem title="제목" result="success|failure|in-progress|prevention">내용</RcaItem>
+</RcaRoot>
+
+// Figure
+<Figure src="/path/to/image.jpg" alt="설명" caption="캡션" />
+
+// LinkCard
+<LinkCard href="URL" title="제목" description="설명" hostname="도메인" />
+
+// Mermaid
+```mermaid
+graph TD
+    A --> B
+````
