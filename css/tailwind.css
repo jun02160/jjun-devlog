@@ -198,8 +198,9 @@ Custom Prose for Editorial Style
     }
 
     /* First letter drop cap for first paragraph - desktop only */
+    /* Add 'no-drop-cap' class to article or use [data-drop-cap="false"] to disable */
     @media (min-width: 768px) {
-      & > p:first-of-type::first-letter {
+      &:not(.no-drop-cap) > p:first-of-type:not(.no-drop-cap)::first-letter {
         @apply text-primary float-left mt-1 mr-3 text-5xl font-bold;
         line-height: 1;
       }

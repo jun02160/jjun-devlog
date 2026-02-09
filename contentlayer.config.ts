@@ -113,6 +113,7 @@ export const Blog = defineDocumentType(() => ({
     categories: { type: 'list', of: { type: 'string' }, default: [] },
     featured: { type: 'boolean', default: false },
     relatedPosts: { type: 'list', of: { type: 'string' }, default: [] },
+    dropCap: { type: 'boolean', default: false },
   },
   computedFields: {
     ...computedFields,

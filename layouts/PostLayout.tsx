@@ -31,13 +31,13 @@ interface LayoutProps {
 }
 
 const TableOfContents = ({ toc, activeId }) => (
-  <nav className="space-y-3">
+  <nav>
     <h3 className="text-muted-foreground flex items-center gap-2 text-xs font-bold tracking-widest uppercase">
       <span className="bg-border h-px flex-1" />
       On this page
       <span className="bg-border h-px flex-1" />
     </h3>
-    <ul className="space-y-2 text-sm">
+    <ul className="mt-3 space-y-1 text-sm">
       {toc
         .filter((t) => t.depth >= 2 && t.depth <= 3)
         .map((item) => {
@@ -47,7 +47,7 @@ const TableOfContents = ({ toc, activeId }) => (
               <a
                 href={item.url}
                 className={cn(
-                  'block rounded-md px-3 py-1.5 transition-all',
+                  'block rounded-md px-3 py-2 leading-snug transition-all',
                   isActive
                     ? 'bg-primary/10 text-primary font-medium'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -70,7 +70,18 @@ export default function PostLayout({
   relatedPosts,
   children,
 }: LayoutProps) {
-  const { path, slug, date, title, tags, categories, summary, toc, readingTime } = content
+  const {
+    path,
+    slug,
+    date,
+    title,
+    tags,
+    categories,
+    summary,
+    toc,
+    readingTime,
+    dropCap = false,
+  } = content
   const basePath = path.split('/')[0]
   const tocRef = useRef(null)
   const [activeId, setActiveId] = useState('')
@@ -211,14 +222,19 @@ export default function PostLayout({
               {toc && toc.length > 0 && (
                 <div
                   ref={tocRef}
-                  className="bg-muted/30 mb-8 rounded-xl p-3 sm:mb-12 sm:p-4 lg:hidden"
+                  className="bg-muted/30 mb-8 max-h-[50vh] overflow-y-auto rounded-xl p-3 sm:mb-12 sm:p-4 lg:hidden"
                 >
                   <TableOfContents toc={toc} activeId={activeId} />
                 </div>
               )}
 
               {/* Article body */}
-              <div className="prose prose-sm dark:prose-invert sm:prose-lg max-w-none pb-8 sm:pb-12">
+              <div
+                className={cn(
+                  'prose prose-sm dark:prose-invert sm:prose-lg max-w-none pb-8 sm:pb-12',
+                  !dropCap && 'no-drop-cap'
+                )}
+              >
                 {children}
               </div>
             </div>
@@ -226,7 +242,7 @@ export default function PostLayout({
             {/* Desktop TOC sidebar */}
             <aside
               className={cn(
-                'sticky top-24 col-span-3 hidden h-fit transition-all duration-300',
+                'sticky top-24 col-span-3 hidden max-h-[calc(100vh-8rem)] overflow-y-auto transition-all duration-300',
                 isTocSticky ? 'opacity-100' : 'pointer-events-none opacity-0',
                 'lg:block'
               )}
