@@ -176,85 +176,85 @@ export default function Main({ posts, featuredPosts, categoryData, tagCount }: M
           </div>
 
           <div className="space-y-10">
-          {/* Featured Section */}
-          {!selectedCategory && featuredPosts.length > 0 && (
-            <section className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-lg">
-                  <Sparkles className="text-primary h-4 w-4" />
+            {/* Featured Section */}
+            {!selectedCategory && featuredPosts.length > 0 && (
+              <section className="space-y-6">
+                <div className="flex items-center gap-3">
+                  <div className="bg-primary/10 flex h-8 w-8 items-center justify-center rounded-lg">
+                    <Sparkles className="text-primary h-4 w-4" />
+                  </div>
+                  <h2 className="text-xl font-bold">Featured</h2>
                 </div>
-                <h2 className="text-xl font-bold">Featured</h2>
+
+                <div
+                  className={`grid gap-4 ${
+                    featuredPosts.length === 1
+                      ? 'grid-cols-1'
+                      : featuredPosts.length === 2
+                        ? 'md:grid-cols-2'
+                        : 'md:grid-cols-2 md:grid-rows-2'
+                  }`}
+                >
+                  {featuredPosts.slice(0, 3).map((post, index) => (
+                    <FeaturedCard
+                      key={post.slug}
+                      post={post}
+                      isMain={index === 0 && featuredPosts.length >= 2}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Latest Posts Section */}
+            <section className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-muted flex h-8 w-8 items-center justify-center rounded-lg">
+                    <Clock className="text-muted-foreground h-4 w-4" />
+                  </div>
+                  <h2 className="text-xl font-bold">
+                    {selectedCategory ? selectedCategory.split(' > ').pop() : 'Latest'}
+                  </h2>
+                  {selectedCategory && (
+                    <button
+                      onClick={() => setSelectedCategory(null)}
+                      className="text-muted-foreground hover:text-foreground text-xs"
+                    >
+                      (Clear)
+                    </button>
+                  )}
+                </div>
+                <Link
+                  href="/tags"
+                  className="text-muted-foreground hover:text-primary text-sm font-medium transition-colors"
+                >
+                  View all →
+                </Link>
               </div>
 
-              <div
-                className={`grid gap-4 ${
-                  featuredPosts.length === 1
-                    ? 'grid-cols-1'
-                    : featuredPosts.length === 2
-                      ? 'md:grid-cols-2'
-                      : 'md:grid-cols-2 md:grid-rows-2'
-                }`}
-              >
-                {featuredPosts.slice(0, 3).map((post, index) => (
-                  <FeaturedCard
-                    key={post.slug}
-                    post={post}
-                    isMain={index === 0 && featuredPosts.length >= 2}
-                  />
+              <div className="-mx-4 divide-y divide-transparent">
+                {!latestPosts.length && (
+                  <p className="text-muted-foreground py-10 text-center">No posts found.</p>
+                )}
+                {latestPosts.map((post) => (
+                  <LatestPostItem key={post.slug} post={post} />
                 ))}
               </div>
             </section>
-          )}
 
-          {/* Latest Posts Section */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-muted flex h-8 w-8 items-center justify-center rounded-lg">
-                  <Clock className="text-muted-foreground h-4 w-4" />
-                </div>
-                <h2 className="text-xl font-bold">
-                  {selectedCategory ? selectedCategory.split(' > ').pop() : 'Latest'}
-                </h2>
-                {selectedCategory && (
-                  <button
-                    onClick={() => setSelectedCategory(null)}
-                    className="text-muted-foreground hover:text-foreground text-xs"
-                  >
-                    (Clear)
-                  </button>
-                )}
+            {/* Load more button */}
+            {filteredPosts.length > visiblePosts && (
+              <div className="pt-4 text-center">
+                <button
+                  onClick={loadMore}
+                  className="bg-primary/10 text-primary hover:bg-primary/20 inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-medium transition-colors"
+                >
+                  Load more posts
+                  <ArrowRight className="h-4 w-4" />
+                </button>
               </div>
-              <Link
-                href="/tags"
-                className="text-muted-foreground hover:text-primary text-sm font-medium transition-colors"
-              >
-                View all →
-              </Link>
-            </div>
-
-            <div className="-mx-4 divide-y divide-transparent">
-              {!latestPosts.length && (
-                <p className="text-muted-foreground py-10 text-center">No posts found.</p>
-              )}
-              {latestPosts.map((post) => (
-                <LatestPostItem key={post.slug} post={post} />
-              ))}
-            </div>
-          </section>
-
-          {/* Load more button */}
-          {filteredPosts.length > visiblePosts && (
-            <div className="pt-4 text-center">
-              <button
-                onClick={loadMore}
-                className="bg-primary/10 text-primary hover:bg-primary/20 inline-flex items-center gap-2 rounded-full px-6 py-2 text-sm font-medium transition-colors"
-              >
-                Load more posts
-                <ArrowRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
+            )}
           </div>
         </main>
       </div>
