@@ -36,7 +36,12 @@ export function ExperienceItem({
       <div className="mb-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
         <h3 className="text-foreground text-xl font-bold">
           {companyUrl ? (
-            <a href={companyUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+            <a
+              href={companyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-2 hover:underline"
+            >
               {company}
             </a>
           ) : (
@@ -93,7 +98,12 @@ export function ActivityItem({
       </span>
       <div className="col-start-1 row-start-1 sm:col-start-2">
         {url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="text-foreground text-sm font-semibold underline-offset-2 hover:underline">
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground text-sm font-semibold underline-offset-2 hover:underline"
+          >
             {title}
           </a>
         ) : (
