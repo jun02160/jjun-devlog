@@ -115,7 +115,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SectionContainer>
             <SearchProvider searchConfig={siteMetadata.search as SearchConfig}>
               <Header />
-              <main className="mb-auto">{children}</main>
+              <main className="mb-auto pt-6">{children}</main>
             </SearchProvider>
             <Footer />
           </SectionContainer>

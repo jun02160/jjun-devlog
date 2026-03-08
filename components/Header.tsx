@@ -12,7 +12,7 @@ import { useState } from 'react'
 
 const Header = () => {
   let headerClass =
-    'flex items-center w-full bg-background dark:bg-background justify-between py-10'
+    'flex items-center w-full bg-background justify-between py-4 border-b border-border'
   if (siteMetadata.stickyNav) {
     headerClass += ' sticky top-0 z-50 bg-background/95 backdrop-blur-sm'
   }

@@ -67,7 +67,7 @@ interface EducationItemProps {
 
 export function EducationItem({ date, school, degree, gpa }: EducationItemProps) {
   return (
-    <div className="border-border/50 rounded-lg border p-4">
+    <div className="border-border/50 flex min-h-[5rem] flex-col justify-center rounded-lg border p-4">
       <div className="mb-1 flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
         <h3 className="text-foreground text-lg font-bold">{school}</h3>
         <span className="text-muted-foreground shrink-0 text-sm tabular-nums">{date}</span>

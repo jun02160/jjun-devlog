@@ -86,7 +86,7 @@ const FeaturedCard = ({ post, isMain = false }) => (
 const LatestPostItem = ({ post }) => (
   <Link
     href={`/blog/${post.slug}`}
-    className="group hover:bg-muted/20 relative block rounded-xl py-5 transition-colors duration-150"
+    className="group hover:bg-secondary/60 relative block cursor-pointer rounded-xl py-5 transition-colors duration-150"
   >
     <div className="flex flex-col gap-3 px-4 md:flex-row md:items-start md:gap-6">
       {/* Date badge */}
@@ -163,9 +163,9 @@ export default function Main({ posts, featuredPosts, categoryData, tagCount }: M
           onSelectCategory={setSelectedCategory}
           onSearchOpen={() => setCommandOpen(true)}
         />
-        <main className="min-w-0 flex-1 space-y-12 pb-16">
+        <main className="min-w-0 flex-1 pb-16">
           {/* Mobile header */}
-          <div className="flex items-center justify-between lg:hidden">
+          <div className="mb-6 flex items-center justify-between lg:hidden">
             <h1 className="text-2xl font-bold">{siteMetadata.headerTitle}</h1>
             <MobileSidebar
               categoryData={categoryData}
@@ -175,6 +175,7 @@ export default function Main({ posts, featuredPosts, categoryData, tagCount }: M
             />
           </div>
 
+          <div className="space-y-10">
           {/* Featured Section */}
           {!selectedCategory && featuredPosts.length > 0 && (
             <section className="space-y-6">
@@ -254,6 +255,7 @@ export default function Main({ posts, featuredPosts, categoryData, tagCount }: M
               </button>
             </div>
           )}
+          </div>
         </main>
       </div>
     </>

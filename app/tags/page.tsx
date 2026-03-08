@@ -18,14 +18,14 @@ export default async function Page() {
             Tags
           </h1>
         </div>
-        <div className="flex max-w-lg flex-wrap gap-2">
+        <div className="flex max-w-2xl flex-wrap gap-3">
           {tagKeys.length === 0 && 'No tags found.'}
           {sortedTags.map((t) => {
             return (
               <Link key={t} href={`/tags/${slug(t)}`}>
                 <Badge
                   variant="secondary"
-                  className="hover:bg-primary hover:text-primary-foreground px-3 py-1 text-sm transition-colors"
+                  className="hover:bg-primary hover:text-primary-foreground cursor-pointer px-4 py-2 text-[15px] transition-colors"
                 >
                   {t} ({tagCounts[t]})
                 </Badge>

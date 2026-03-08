@@ -174,22 +174,36 @@ Custom Prose for Editorial Style
       font-family: var(--font-heading);
     }
 
-    & h2 {
+    & h2:not(:where(.not-prose *)) {
       margin-top: 2.5em;
       margin-bottom: 1em;
       @apply text-2xl font-bold;
     }
 
-    & h3 {
+    & h3:not(:where(.not-prose *)) {
       margin-top: 2em;
       margin-bottom: 0.75em;
       @apply text-xl font-semibold;
     }
 
-    & p,
+    & p:not(:where(.not-prose *)) {
+      margin-top: 1.5em;
+      margin-bottom: 1.5em;
+    }
+
+    & > p:first-child,
+    & > :first-child {
+      margin-top: 0;
+    }
+
     & ul,
     & ol {
       margin-bottom: 1.5em;
+    }
+
+    & li {
+      font-size: 1.125rem;
+      line-height: 1.75;
     }
 
     /* Enhanced blockquote */
@@ -216,7 +230,8 @@ Custom Prose for Editorial Style
     }
 
     & code:not(pre code) {
-      @apply bg-primary/10 text-primary rounded px-1.5 py-0.5 text-sm font-medium;
+      @apply bg-primary/10 text-primary rounded px-1.5 py-0.5 font-medium;
+      font-size: 0.9em;
     }
 
     /* Remove default typography backticks from inline code */
@@ -226,7 +241,7 @@ Custom Prose for Editorial Style
     }
 
     & a {
-      @apply text-primary decoration-primary/30 hover:decoration-primary underline underline-offset-2 transition-colors;
+      @apply text-primary decoration-primary/40 hover:decoration-primary underline underline-offset-2 transition-all hover:opacity-80;
     }
 
     /* Better list styling */
