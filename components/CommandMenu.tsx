@@ -74,7 +74,9 @@ export function CommandMenu({ open, setOpen }: CommandMenuProps) {
                     <span>{dateStr}</span>
                     {tags.length > 0 && <span className="text-muted-foreground/40">·</span>}
                     {tags.map((tag) => (
-                      <span key={tag} className="text-muted-foreground/70">{tag}</span>
+                      <span key={tag} className="text-muted-foreground/70">
+                        {tag}
+                      </span>
                     ))}
                   </div>
                 </CommandItem>
