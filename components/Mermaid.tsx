@@ -170,7 +170,7 @@ const Mermaid = ({ chart }: MermaidProps) => {
   return (
     <div className="my-2 flex justify-center overflow-x-auto sm:my-4">
       <div
-        className="mermaid-diagram [&_svg]:max-w-full [&_svg]:h-auto"
+        className="mermaid-diagram [&_svg]:h-auto [&_svg]:max-w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     </div>
