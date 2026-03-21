@@ -1,0 +1,378 @@
+---
+title: 'Nginx Event Loop와 Blocking I/O — Dropbox는 어떻게 해결했나'
+date: '2026-03-21'
+tags: ['Nginx', 'Linux', 'Performance', 'Infrastructure', 'Concurrency']
+draft: false
+summary: 'Nginx Event Loop 구조와 Blocking I/O 문제를 커널 수준에서 파악한 글입니다. epoll, aio threads, sendfile 각각이 왜 필요한지 Dropbox 실측 데이터와 함께 정리했습니다.'
+categories: ['Engineering', 'Engineering > Infrastructure']
+featured: false
+---
+
+<LinkCard
+  href="https://product.kyobobook.co.kr/detail/S000212650856"
+  title="컴퓨터 밑바닥의 비밀"
+  description="CPU, 메모리, OS, 네트워크까지 — 코드 뒤에서 실제로 벌어지는 일을 다루는 컴퓨터 시스템 해설서. 이 글은 해당 책을 읽으며 정리한 내용이다."
+/>
+
+'컴퓨터 밑바닥의 비밀'이라는 책의 'Ch2. 프로그램이 실행되었지만, 뭐가 뭔지 하나도 모르겠다' 챕터를 읽으며 
+Dropbox에서 관련 개념에 대해 문제를 해결한 아티클이 있어 해당 아티클을 바탕으로 Nginx의 Event Loop 동작 방식과 Blocking I/O 처리과정을 학습해보았다.
+
+## Dropbox의 해결 과제
+
+<LinkCard
+  href="https://dropbox.tech/infrastructure/optimizing-web-servers-for-high-throughput-and-low-latency"
+  title="Optimizing web servers for high throughput and low latency"
+  description="Dropbox Engineering Blog — Nginx 기반 고처리량 서버 최적화 전략"
+  hostname="dropbox.tech"
+/>
+
+
+Dropbox는 서비스 특성상 정적 파일을 대량으로 서빙하는 서버를 가진다. 이 서버는 두 가지 성격이 다른 요청을 동시에 처리해야 한다.
+
+- 짧고 빠른 API 요청 (메타데이터 트랜잭션, 수만 TPS)
+- 길고 무거운 파일 전송 (수십 Gbps)
+
+디스크가 HDD일 때, 캐시 미스가 잦을 때, 대용량 파일을 서빙할 때 병목이 발생하기 쉬운 구조다. 두 종류의 요청이 같은 서버에서 공존하며, 빠른 요청이 느린 요청 때문에 막혀서는 안 되고, 느린 요청이 빠른 요청 때문에 끊겨서도 안 된다. 이 문제를 해결하는 핵심이 Event Loop와 비동기 구조다.
+
+<Callout type="warning" title="Event Loop 운용 원칙">
+  Event Loop 내에서는 어떤 Blocking 인터페이스도 호출해서는 안 된다. Blocking I/O가 포함된 작업은 Worker Thread로 전달해야 한다.
+</Callout>
+
+이 원칙이 Dropbox에서 어떻게 실현되는지를 아티클에서 다루고 있다.
+
+## Nginx Event Loop 구조
+
+Nginx는 CPU 코어 수만큼의 Worker Process를 만들고, 각 Worker 안에서 Event Loop로 수천 개의 연결을 처리한다. 공유 없는 병렬화가 설계 철학이다.
+![Nginx Event Loop](/static/images/nginx-event-loop.png)
+*출처 - [How Nginx Handles Thousands of Concurrent Requests](https://medium.com/@_sidharth_m_/how-nginx-handles-thousands-of-concurrent-requests-202ca1a1cc44)
+
+### Master-Worker 구조
+
+**Master 프로세스의 역할**
+
+- 설정 파일 읽기
+- 포트 바인딩 (1024 이하 포트는 root 권한 필요)
+- Worker Process를 `fork()`로 생성
+- Worker Process 모니터링 및 재시작
+
+**Worker 프로세스의 역할**
+
+- 실제 클라이언트 요청 처리
+- 각자 독립적인 Event Loop 실행
+- 서로 메모리 공유 없음
+
+스레드와 달리 프로세스는 독립된 주소 공간을 가지므로 공유 자원으로 인한 race condition이 원천 차단된다. Nginx가 스레드 대신 프로세스 레벨 격리를 택한 이유다.
+
+Worker 프로세스는 특정 CPU 코어에 고정되어 context switching이 발생하지 않는다. 따라서 CPU L1/L2 캐시가 항상 해당 Worker의 데이터로 유지될 수 있다.
+
+```bash
+worker_processes auto;        # CPU 코어 수만큼
+worker_cpu_affinity auto;     # 각 Worker를 특정 코어에 고정
+```
+
+### 정상 동작 흐름
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant EL as "Event Loop (단일 스레드)"
+    participant K as "Kernel (epoll)"
+
+    C->>K: 요청 A 도착
+    K->>EL: 이벤트 알림
+    EL->>EL: Handler A 실행
+    EL->>K: I/O 요청 (즉시 반환)
+
+    C->>K: 요청 B 도착
+    K->>EL: 이벤트 알림
+    EL->>EL: Handler B 실행
+    EL->>K: I/O 요청 (즉시 반환)
+
+    K->>EL: A의 I/O 완료 신호
+    EL->>EL: A 콜백 실행
+    K->>EL: B의 I/O 완료 신호
+    EL->>EL: B 콜백 실행
+```
+
+하나의 스레드가 이벤트를 받을 때마다 handler를 호출하고 즉시 다음 이벤트로 넘어가는 과정을 반복하며 non-blocking I/O로 수만 개의 연결을 동시에 처리할 수 있다.
+
+```
+이벤트 루프: 이벤트 수신 → handler 호출 → 다음 이벤트
+                              ↑____________|
+```
+
+<Accordion title="왜 Nginx는 스레드 per request 방식을 쓰지 않는가">
+
+**Apache의 방식 — Thread/Process per Request**
+
+전통적인 웹 서버인 Apache는 요청이 들어올 때마다 새로운 스레드(또는 프로세스)를 생성해 처리한다.
+
+```
+요청 1 → Thread 1 (전담)
+요청 2 → Thread 2 (전담)
+...
+요청 10,000 → Thread 10,000 (전담)
+```
+
+직관적이고 구현이 단순하지만 동시 접속자가 많아지면 문제가 생긴다.
+
+- 스레드 1개당 메모리 약 1MB → 10,000개 = 10GB
+- 스레드 간 Context Switching 오버헤드 급증
+- 대부분의 스레드는 I/O를 기다리며 CPU를 점유
+
+이를 **C10K 문제**라 한다. _"10,000개의 동시 연결을 어떻게 처리할 것인가."_
+
+CPU는 스레드를 전환할 때마다 레지스터 상태를 저장/복원해야 하므로, 스레드가 많아질수록 Context Switching 비용이 선형 이상으로 커진다.
+
+**Nginx의 방식 — Event-Driven**
+
+- CPU 코어 수만큼만 Worker Process를 만든다 (보통 4~8개)
+- 각 Worker는 단일 스레드로 Event Loop를 돌린다
+- 하나의 Worker가 수천 개의 연결을 동시에 처리한다
+
+```
+Worker 1 (단일 스레드) → 연결 A, B, C, D ... (수천 개) 동시 관리
+Worker 2 (단일 스레드) → 연결 E, F, G, H ... (수천 개) 동시 관리
+```
+
+어떻게 단일 스레드가 수천 개의 연결을 처리할 수 있는가 → `epoll`
+
+</Accordion>
+
+### epoll
+
+`select`와 `poll`의 공통 문제는 등록된 fd 전체를 매 호출마다 순회하는 O(N) 구조다. 연결이 많아질수록 선형적으로 느려진다.
+
+`epoll`은 이 문제를 다르게 접근했다. 관심 있는 fd만 등록해두고, 이벤트가 준비된 fd가 생기면 커널이 직접 알려주는 방식이다. 준비된 이벤트 수 k에만 비례하는 구조로 동작한다.
+
+```
+epoll_create  → 커널에 epoll 인스턴스 생성 (감시 목록 자료구조)
+epoll_ctl     → 관심 있는 소켓 fd를 등록/수정/삭제
+epoll_wait    → 준비된 이벤트가 생길 때까지 대기, 생기면 즉시 반환
+```
+
+<Accordion title="select / poll / epoll 비교">
+
+**select**
+
+입출력을 관리할 파일 그룹을 fd_set(비트맵)에 넣고, 호출마다 전체를 순회해 변화를 확인한다. fd 수 상한이 보통 1024로 고정되어 있다.
+
+**poll**
+
+fd_set 크기 제한을 없앤 개선 ver. pollfd 배열에 fd를 등록하고 이벤트 발생을 대기한다. 호출마다 배열 전체를 순회해 revents 필드를 채워 반환하는 O(N) 구조는 동일하다.
+
+**epoll**
+
+커널 레벨 multiplexing. 아주 적은 스레드가 많은 I/O 대상을 효율적으로 처리할 수 있게 해준다. fd에 대한 루프 없이 커널이 준비된 이벤트만 반환한다.
+
+| 비교 | select/poll | epoll |
+|------|------------|-------|
+| fd 등록 구조 | 매 호출마다 전달 | 한 번 등록 후 유지 |
+| 이벤트 확인 | 전체 순회 O(N) | 준비된 것만 O(k) |
+| fd 수 제한 | select 1024 고정 | 없음 |
+
+</Accordion>
+
+**epoll의 두 가지 모드**
+
+| 모드 | 알림 시점 | 특징 |
+|------|-----------|------|
+| Level-Triggered (LT) | 데이터가 있는 동안 계속 알림 | 구현 쉬움, 알림 중복 가능 |
+| Edge-Triggered (ET) | 상태가 변할 때만 한 번 알림 | 효율적, 데이터를 한 번에 전부 읽어야 함 |
+
+Nginx는 ET(Edge-Triggered)를 사용한다. ET 모드에서는 알림이 한 번만 오기 때문에 `EAGAIN`이 반환될 때까지 데이터를 전부 읽어야 한다. 불필요한 syscall이 없어 성능이 좋지만 구현이 복잡하다.
+
+### 비동기 콜백 구조
+
+호출자는 무엇을 할지 알지만 언제 실행될지 모른다. 피호출자는 언제 실행할지 알지만 무엇을 할지는 콜백에 의존한다. Nginx의 동작이 정확히 이 구조다.
+
+- Event Loop = 피호출자. 이벤트가 도착하는 시점(언제)을 안다.
+- Handler 함수 = 호출자가 등록한 콜백. 무엇을 처리할지 담겨있다.
+- epoll = 비동기 I/O 완료를 감지하는 커널 인터페이스.
+
+Thread Pool과 결합하면:
+
+```
+① Event Loop: "파일 읽기 끝나면 이 콜백 호출해줘" → Thread Pool에 위임
+② Thread Pool: 실제 I/O 수행 (blocking 허용)
+③ Thread Pool: 완료 → Event Loop에 신호
+④ Event Loop: 콜백 실행
+```
+
+## Event Loop Stall
+
+> Nginx is an event-loop-based web server, which means it can only do one thing at a time. All Nginx does is quickly switch between events, handling one after another.
+>
+> — [Inside NGINX: How We Designed for Performance & Scale](https://www.nginx.com/blog/inside-nginx-how-we-designed-for-performance-scale/)
+
+단일 스레드 구조에서 Handler 안에 Blocking 호출이 들어오면 스레드 전체가 멈춘다. 그 시간 동안 Event Loop 내 모든 요청이 대기한다.
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant EL as "Event Loop (단일 스레드)"
+    participant D as Disk
+
+    C->>EL: 요청 A 도착
+    EL->>EL: Handler A 실행
+    EL->>D: read() 호출 — Blocking
+    Note over EL,D: 스레드 멈춤 (12~18ms)
+    Note over EL: 이 동안 모든 요청 대기
+    C-->>EL: 요청 B (대기 중)
+    C-->>EL: 요청 C (대기 중)
+    D->>EL: 파일 읽기 완료
+    EL->>EL: 이제서야 B, C 처리 시작
+```
+
+### Dropbox가 실제로 측정한 Stall
+
+`funclatency`로 `ngx_process_events_and_timers` 처리 시간을 측정했다. 정상이라면 대부분의 이벤트가 1ms 이내여야 한다. **이중 분포(bimodal distribution)** 가 보이면 Stall이 발생하는 것이다.
+
+```
+msecs  : count     분포
+0→1    : 3799      ████████████████████████  ← 정상
+2→15   : 0         (비어있음)
+16→31  : 409       ████                      ← Stall
+32→63  : 313       ███
+64→127 : 128       █
+```
+
+수백만 번의 이벤트 중 일부가 수십 ms씩 멈추는 것이고, 그 순간 해당 Worker의 모든 요청이 대기하게 된다.
+
+## 문제 원인: 디스크 I/O
+
+파일 읽기 같은 디스크 I/O는 기본적으로 Blocking이다. Nginx가 파일을 읽을 때 Blocking `read()`를 호출하면 Event Loop 전체가 멈춘다.
+
+```
+nginx가 access.log 쓰기 → 18ms 지연
+nginx가 파일 읽기       → 12ms 지연
+```
+
+18ms 동안 이 Nginx Worker는 아무 요청도 처리하지 못한다.
+
+### 사례: Cloudflare
+
+<LinkCard
+  href="https://blog.cloudflare.com/how-we-scaled-nginx-and-saved-the-world-54-years-every-day/"
+  title="How we scaled nginx and saved the world 54 years every day"
+  description="Cloudflare Engineering — open() syscall까지 Thread Pool로 offload한 사례"
+  hostname="blog.cloudflare.com"
+/>
+
+Cloudflare는 초당 1,000만 요청 환경에서 `read()` 이전의 `open()` syscall 하나가 Event Loop를 막는다는 것을 발견했다.
+
+`aio threads`로 `read()`를 Thread Pool로 offload했는데 효과가 없었다. Nginx 공식 벤치마크는 **4MB 파일 + HDD** 환경이라 `read()` 자체가 오래 걸렸던 것이고, Cloudflare는 **60KB 이하 파일 + SSD**라 `read()` 시간이 짧아 상대적으로 `open()` 비중이 더 컸다. 같은 설정이라도 파일 크기와 스토리지 특성에 따라 병목 지점이 달라진다.
+
+`open()`이 하는 일 (이 과정이 모두 Blocking으로 진행됨):
+
+1. 파일 경로로 inode 찾기
+2. 디렉토리 탐색 — `/cache/prefix/dir/EF/BE/CAFEBEEF` 경로에서 내부적으로 6번의 inode 조회 발생
+3. 권한 확인
+
+`open()`도 Thread Pool로 옮기는 패치를 적용해 p99 TTFB가 크게 개선됐다.
+
+## 해결 방안
+
+### 1. `aio threads` — Thread Pool Offload
+
+Dropbox의 실제 구현이 이 방식을 따른다. ([Core functionality](https://nginx.org/en/docs/ngx_core_module.html#thread_pool))
+
+```nginx
+aio threads;
+aio_write on;
+```
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant EL as "Event Loop (단일 스레드)"
+    participant TP as "Thread Pool (Worker Threads)"
+    participant D as Disk
+
+    C->>EL: 요청 A 도착
+    EL->>TP: 파일 읽기 끝나면 콜백 호출해줘 (위임)
+    EL-->>EL: 즉시 다음 이벤트로
+
+    C->>EL: 요청 B 도착
+    EL->>EL: Handler B 실행 (정상 처리)
+
+    TP->>D: read() 호출 (Blocking 허용)
+    D->>TP: 파일 읽기 완료
+    TP->>EL: 완료 신호
+    EL->>EL: A 콜백 실행
+```
+
+Blocking 작업이 별도의 Worker Thread Pool로 들어갔으므로 Event Loop는 멈추지 않는다. Nginx 공식 벤치마크(4MB 파일 + HDD 기준) 기준 처리량 최대 9배 향상, D-state(디스크 대기) 프로세스 소멸이 보고됐다.
+
+**Thread Pool 기본 설정값** (빌드 시 `--with-threads` 필요)
+
+```bash
+thread_pool default threads=32 max_queue=65536;
+
+# 디스크별로 분리해 I/O 병렬화
+thread_pool disk1 threads=16 max_queue=65536;
+thread_pool disk2 threads=16 max_queue=65536;
+
+http {
+    location /files/ {
+        aio threads=disk1;
+        aio_write on;
+    }
+}
+```
+
+| 설정 | 기본값 |
+|------|--------|
+| `aio` | off |
+| `sendfile` | off |
+| `aio threads` | 비활성화 — 빌드 시 `--with-threads` 플래그 필요 |
+| Thread Pool 기본 스펙 | 스레드 32개, 큐 최대 65,536개 |
+
+### 2. `sendfile on` — 파일 전송 시 커널이 직접 처리
+
+`sendfile()`은 파일 데이터를 user space를 거치지 않고 커널 내에서 page cache → socket buffer로 직접 전달한다. user-space 복사를 제거해 CPU 사용과 메모리 대역폭을 아끼는 것이 핵심이다.
+
+### 3. `aio on` + `directio` — Linux 커널 AIO 인터페이스
+
+파일을 반드시 4KB 정렬된 크기로 읽어야 하고, OS 페이지 캐시를 bypass해 항상 디스크에서 직접 읽는다. 소규모 파일에는 오히려 불리하고 8MB 이상 대용량 파일 전송에 적합하다.
+
+**권장 조합**
+
+```bash
+sendfile on;     # 작은 파일 — user-space 복사 제거
+aio threads;     # 큰 파일 — Thread Pool로 Blocking I/O offload
+directio 8m;     # 8MB 이상 — OS 페이지 캐시 bypass
+```
+
+Socket I/O와 달리 Disk I/O는 `epoll`을 통해 직접 비동기화할 수 없다.
+
+<Callout type="info" title="Linux 5.1 이후: io_uring">
+  2019년 Linux 5.1에서 도입된 `io_uring`은 Disk I/O를 포함한 모든 I/O를 비동기로 처리하는 커널 인터페이스다. Dropbox 원문(2017년)은 `aio threads`가 최선이었던 시점의 기술이며, 현재는 Nginx에서 io_uring을 실험적으로 지원한다.
+</Callout>
+
+### 로그 쓰기도 같은 문제
+
+로그 파일 쓰기도 Blocking이다. Dropbox는 로그를 `syslog`로 전달해 이 문제를 회피한다.
+
+```nginx
+access_log syslog:server=unix:/dev/log;
+```
+
+syslog는 Unix 도메인 소켓을 통해 커널 버퍼에 전달하는 구조라 디스크 I/O latency 없이 즉시 반환된다. 엄밀히는 blocking syscall이지만 실측 latency가 수 µs 수준으로 Event Loop Stall을 유발하지 않는다.
+
+메모리 버퍼에 모았다가 일정량이 쌓이면 쓰는 방식으로도 Blocking 빈도를 줄일 수 있다.
+
+```nginx
+access_log /var/log/nginx/access.log combined buffer=64k;
+```
+
+## 정리 — Ch.2 이론과 실제 구현 대응
+
+| Ch.2 개념 | Nginx/Dropbox 실제 구현 |
+|-----------|------------------------|
+| Event Loop | `ngx_process_events_and_timers` 함수가 반복 실행 |
+| Non-blocking I/O | epoll로 I/O 완료 감지, 완료될 때까지 다른 이벤트 처리 |
+| Event Handler | 각 요청/이벤트에 등록된 nginx handler 함수 |
+| Blocking 호출 금지 원칙 | Event Loop Stall로 실제 확인 — 위반 시 해당 Worker 전체 멈춤 |
+| Worker Thread로 위임 | `aio threads;` — Blocking I/O를 Thread Pool로 offload |
+| 비동기 콜백 | Thread Pool 완료 후 Event Loop에 신호, 콜백 실행 |
