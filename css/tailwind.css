@@ -202,7 +202,6 @@ Custom Prose for Editorial Style
     }
 
     & li {
-      font-size: 1.125rem;
       line-height: 1.75;
     }
 
@@ -240,7 +239,7 @@ Custom Prose for Editorial Style
       content: none;
     }
 
-    & a {
+    & a:not(:where(.not-prose *)) {
       @apply text-primary decoration-primary/40 hover:decoration-primary underline underline-offset-2 transition-all hover:opacity-80;
     }
 

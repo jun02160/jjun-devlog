@@ -231,7 +231,7 @@ export default function PostLayout({
               {/* Article body */}
               <div
                 className={cn(
-                  'prose prose-sm dark:prose-invert sm:prose-lg max-w-none pb-8 sm:pb-12',
+                  'prose prose-sm dark:prose-invert sm:prose-base max-w-none pb-8 sm:pb-12',
                   !dropCap && 'no-drop-cap'
                 )}
               >

@@ -29,7 +29,6 @@ const Mermaid = ({ chart }: MermaidProps) => {
 
       try {
         const id = randomId()
-        const mermaidTheme = resolvedTheme === 'dark' ? 'dark' : 'default'
 
         // Custom theme with blog's design system colors
         const themeVariables =
@@ -169,9 +168,9 @@ const Mermaid = ({ chart }: MermaidProps) => {
   }
 
   return (
-    <div className="my-6 flex justify-center overflow-x-auto sm:my-8">
+    <div className="my-2 flex justify-center overflow-x-auto sm:my-4">
       <div
-        className="mermaid-diagram [&_svg]:max-w-full"
+        className="mermaid-diagram [&_svg]:max-w-full [&_svg]:h-auto"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
     </div>
