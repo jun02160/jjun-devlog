@@ -65,9 +65,10 @@ function getTotalCount(nodes: CategoryNode[]): number {
   }, 0)
 }
 
-// 노드의 전체 카운트 (자신 + 자식들)
+// 노드의 전체 카운트 (자식이 있으면 자식 합산, 리프면 자신 카운트)
 function getNodeTotalCount(node: CategoryNode): number {
-  return node.count + node.children.reduce((acc, child) => acc + getNodeTotalCount(child), 0)
+  if (node.children.length === 0) return node.count
+  return node.children.reduce((acc, child) => acc + getNodeTotalCount(child), 0)
 }
 
 function CategoryItem({
