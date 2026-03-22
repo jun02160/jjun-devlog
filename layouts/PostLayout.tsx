@@ -5,7 +5,6 @@ import { CoreContent } from 'pliny/utils/contentlayer'
 import type { Blog, Authors } from 'contentlayer/generated'
 import Comments from '@/components/Comments'
 import Link from '@/components/Link'
-import SectionContainer from '@/components/SectionContainer'
 import Image from '@/components/Image'
 import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
@@ -118,7 +117,7 @@ export default function PostLayout({
   }, [])
 
   return (
-    <SectionContainer>
+    <>
       <ScrollTopAndComment />
       <article>
         {/* Hero Header with Gradient */}
@@ -204,10 +203,10 @@ export default function PostLayout({
           </div>
         </header>
 
-        <div className="relative mx-auto max-w-5xl">
-          <div className="grid grid-cols-12 gap-x-8 lg:gap-x-12">
+        <div className="mx-auto max-w-5xl">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-x-8 xl:gap-x-12">
             {/* Main content */}
-            <div className="col-span-12 min-w-0 lg:col-span-9 lg:pl-4">
+            <div className="min-w-0 lg:col-span-9 lg:pl-4">
               {/* Summary callout */}
               {summary && (
                 <div className="from-primary/5 to-accent/5 relative mb-8 overflow-hidden rounded-xl bg-gradient-to-br p-4 sm:mb-12 sm:rounded-2xl sm:p-6">
@@ -222,7 +221,7 @@ export default function PostLayout({
               {toc && toc.length > 0 && (
                 <div
                   ref={tocRef}
-                  className="bg-muted/30 mb-8 max-h-[50vh] overflow-y-auto rounded-xl p-3 sm:mb-12 sm:p-4 lg:hidden"
+                  className="bg-muted/30 mb-8 max-h-[50vh] overflow-x-hidden overflow-y-auto rounded-xl p-3 sm:mb-12 sm:p-4 lg:hidden"
                 >
                   <TableOfContents toc={toc} activeId={activeId} />
                 </div>
@@ -334,6 +333,6 @@ export default function PostLayout({
           )}
         </div>
       </article>
-    </SectionContainer>
+    </>
   )
 }

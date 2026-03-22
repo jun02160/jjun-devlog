@@ -45,15 +45,17 @@ function processInlineCode(children: React.ReactNode): React.ReactNode {
 
 export function Step({ number, title, children }: StepProps) {
   return (
-    <div className="my-6 flex gap-4">
+    <div className="my-4 flex gap-3 sm:my-6 sm:gap-4">
       <div className="flex-none">
-        <div className="bg-primary text-primary-foreground flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold">
+        <div className="bg-primary text-primary-foreground flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold sm:h-8 sm:w-8 sm:text-sm">
           {number}
         </div>
       </div>
       <div className="flex-1">
-        <h3 className="mt-0.5 mb-2 text-lg font-semibold">{title}</h3>
-        <div className="text-muted-foreground">{processInlineCode(children)}</div>
+        <h3 className="mt-0.5 mb-2 text-base font-semibold sm:text-lg">{title}</h3>
+        <div className="text-muted-foreground text-sm sm:text-base">
+          {processInlineCode(children)}
+        </div>
       </div>
     </div>
   )

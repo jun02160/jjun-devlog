@@ -12,7 +12,7 @@ interface AccordionProps {
 
 export function Accordion({ title, children }: AccordionProps) {
   return (
-    <AccordionPrimitive type="single" collapsible className="my-4 w-full">
+    <AccordionPrimitive type="single" collapsible className="my-4 w-full sm:my-6">
       <AccordionItem value="item-1">
         <AccordionTrigger>{title}</AccordionTrigger>
         <AccordionContent>{children}</AccordionContent>

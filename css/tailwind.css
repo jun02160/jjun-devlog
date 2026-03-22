@@ -177,13 +177,13 @@ Custom Prose for Editorial Style
     & h2:not(:where(.not-prose *)) {
       margin-top: 2.5em;
       margin-bottom: 1em;
-      @apply text-2xl font-bold;
+      @apply text-xl font-bold sm:text-2xl;
     }
 
     & h3:not(:where(.not-prose *)) {
       margin-top: 2em;
       margin-bottom: 0.75em;
-      @apply text-xl font-semibold;
+      @apply text-lg font-semibold sm:text-xl;
     }
 
     & p:not(:where(.not-prose *)) {
@@ -220,7 +220,7 @@ Custom Prose for Editorial Style
     }
 
     & pre {
-      @apply my-8 overflow-x-auto rounded-xl border border-[#3e4451];
+      @apply my-8 w-full max-w-full overflow-x-auto rounded-xl border border-[#3e4451];
       background-color: #282c34 !important;
     }
 
@@ -237,6 +237,11 @@ Custom Prose for Editorial Style
     & code::before,
     & code::after {
       content: none;
+    }
+
+    & table:not(:where(.not-prose *)) {
+      display: block;
+      overflow-x: auto;
     }
 
     & a:not(:where(.not-prose *)) {
