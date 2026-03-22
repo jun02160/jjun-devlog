@@ -60,9 +60,7 @@ function buildTree(categoryData: Record<string, number>): CategoryNode[] {
 
 // 전체 게시물 수 계산
 function getTotalCount(nodes: CategoryNode[]): number {
-  return nodes.reduce((acc, node) => {
-    return acc + node.count + getTotalCount(node.children)
-  }, 0)
+  return nodes.reduce((acc, node) => acc + getNodeTotalCount(node), 0)
 }
 
 // 노드의 전체 카운트 (자식이 있으면 자식 합산, 리프면 자신 카운트)
