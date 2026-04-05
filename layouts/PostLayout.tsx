@@ -247,7 +247,9 @@ export default function PostLayout({
                 'lg:block'
               )}
             >
-              {toc && toc.length > 0 && <TableOfContents toc={toc} activeId={activeId} maxDepth={tocMaxDepth} />}
+              {toc && toc.length > 0 && (
+                <TableOfContents toc={toc} activeId={activeId} maxDepth={tocMaxDepth} />
+              )}
             </aside>
           </div>
         </div>
