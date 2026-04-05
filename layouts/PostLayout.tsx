@@ -29,7 +29,7 @@ interface LayoutProps {
   children: ReactNode
 }
 
-const TableOfContents = ({ toc, activeId }) => (
+const TableOfContents = ({ toc, activeId, maxDepth = 3 }) => (
   <nav>
     <h3 className="text-muted-foreground flex items-center gap-2 text-xs font-bold tracking-widest uppercase">
       <span className="bg-border h-px flex-1" />
@@ -38,7 +38,7 @@ const TableOfContents = ({ toc, activeId }) => (
     </h3>
     <ul className="mt-3 space-y-1 text-sm">
       {toc
-        .filter((t) => t.depth >= 2 && t.depth <= 3)
+        .filter((t) => t.depth >= 2 && t.depth <= maxDepth)
         .map((item) => {
           const isActive = activeId === item.url.slice(1)
           return (
@@ -80,6 +80,7 @@ export default function PostLayout({
     toc,
     readingTime,
     dropCap = false,
+    tocMaxDepth = 3,
   } = content
   const basePath = path.split('/')[0]
   const tocRef = useRef(null)
@@ -223,7 +224,7 @@ export default function PostLayout({
                   ref={tocRef}
                   className="bg-muted/30 mb-8 max-h-[50vh] overflow-x-hidden overflow-y-auto rounded-xl p-3 sm:mb-12 sm:p-4 lg:hidden"
                 >
-                  <TableOfContents toc={toc} activeId={activeId} />
+                  <TableOfContents toc={toc} activeId={activeId} maxDepth={tocMaxDepth} />
                 </div>
               )}
 
@@ -246,7 +247,7 @@ export default function PostLayout({
                 'lg:block'
               )}
             >
-              {toc && toc.length > 0 && <TableOfContents toc={toc} activeId={activeId} />}
+              {toc && toc.length > 0 && <TableOfContents toc={toc} activeId={activeId} maxDepth={tocMaxDepth} />}
             </aside>
           </div>
         </div>

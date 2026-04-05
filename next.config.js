@@ -95,6 +95,13 @@ module.exports = () => {
         use: ['@svgr/webpack'],
       })
 
+      // mermaid → @mermaid-js/parser → langium → vscode-uri causes webpack issues
+      // langium is a devDependency used only at parse time, not needed in the browser bundle
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        langium: false,
+      }
+
       return config
     },
   })

@@ -52,7 +52,7 @@ export function Step({ number, title, children }: StepProps) {
         </div>
       </div>
       <div className="flex-1">
-        <h3 className="mt-0.5 mb-2 text-base font-semibold sm:text-lg">{title}</h3>
+        <div className="mt-0.5 mb-2 text-base font-semibold sm:text-lg">{processInlineCode(title)}</div>
         <div className="text-muted-foreground text-sm sm:text-base">
           {processInlineCode(children)}
         </div>
