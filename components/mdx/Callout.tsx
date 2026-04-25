@@ -101,6 +101,7 @@ export function Callout({ type = 'default', title, children }: CalloutProps) {
     <div
       className={cn(
         'my-4 flex gap-3 rounded-xl border p-4 sm:my-6 sm:gap-4 sm:p-5',
+        title ? 'items-start' : 'items-center',
         containerClassName
       )}
       role="alert"
@@ -116,7 +117,7 @@ export function Callout({ type = 'default', title, children }: CalloutProps) {
       </div>
 
       {/* Content */}
-      <div className="min-w-0 flex-1 pt-0.5">
+      <div className={cn('min-w-0 flex-1', title && 'pt-0.5')}>
         {title && (
           <h5 className={cn('mb-1.5 text-sm font-semibold sm:text-base', titleClassName)}>
             {title}

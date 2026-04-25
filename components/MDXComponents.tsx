@@ -15,6 +15,7 @@ import { Figure } from './mdx/Figure'
 import { LinkCard } from './mdx/LinkCard'
 
 import { ResumeSection, ExperienceItem, EducationItem, ActivityItem } from './mdx/Resume'
+import Mermaid from './Mermaid'
 
 export const components: MDXComponents = {
   Image,
@@ -37,4 +38,5 @@ export const components: MDXComponents = {
   ExperienceItem,
   EducationItem,
   ActivityItem,
+  Mermaid,
 }

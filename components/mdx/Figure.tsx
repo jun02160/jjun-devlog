@@ -8,19 +8,29 @@ interface FigureProps {
   width?: number
   height?: number
   className?: string
+  frame?: 'default' | 'tight' | 'none'
 }
 
-export function Figure({ src, alt, caption, width = 800, height = 400, className }: FigureProps) {
+export function Figure({
+  src,
+  alt,
+  caption,
+  width = 800,
+  height = 400,
+  className,
+  frame = 'default',
+}: FigureProps) {
   return (
     <figure className={cn('my-8', className)}>
-      <div className="bg-muted overflow-hidden rounded-lg border">
-        <Image
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          className="h-auto w-full object-cover"
-        />
+      <div
+        className={cn(
+          'overflow-hidden rounded-lg',
+          frame === 'default' && 'bg-muted border',
+          frame === 'tight' && 'border',
+          frame === 'none' && 'border-0'
+        )}
+      >
+        <Image src={src} alt={alt} width={width} height={height} className="block h-auto w-full" />
       </div>
       {caption && (
         <figcaption className="text-muted-foreground mt-2 text-center text-sm">
